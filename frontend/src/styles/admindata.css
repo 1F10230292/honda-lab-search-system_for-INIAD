@@ -1,0 +1,155 @@
+/* 管理画面の「データ」。 */
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+}
+
+.counts__item {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.counts__label {
+  font-size: 0.875rem;
+  color: var(--grey-700);
+}
+
+.counts__number {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.admin__alert,
+.admin__done {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background: var(--navy-pale);
+  color: var(--navy-dark);
+}
+
+.data-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.data-tools__filters,
+.data-tools__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.data-tools__line {
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--grey-700);
+}
+
+.data-tools__link {
+  color: var(--navy);
+}
+
+.thesis-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--grey-300);
+  list-style: none;
+}
+
+.thesis-list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--grey-300);
+}
+
+.thesis-list__open {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  gap: 0 var(--space-3);
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--grey-900);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.thesis-list__open:hover {
+  background: var(--grey-100);
+}
+
+.thesis-list__id {
+  color: var(--grey-700);
+}
+
+.thesis-list__title {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.thesis-list__notes {
+  grid-column: 2;
+  font-size: 0.875rem;
+  color: var(--grey-700);
+}
+
+.thesis-list__empty {
+  color: var(--grey-700);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.check__box {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--navy);
+}
+
+.paper-section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--grey-300);
+}
+
+.paper-section__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  color: var(--navy);
+}
+
+.paper-section__state {
+  margin: 0 0 var(--space-3);
+  color: var(--grey-700);
+}
+
+.edit-dialog__danger {
+  margin: var(--space-4) 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--grey-300);
+}

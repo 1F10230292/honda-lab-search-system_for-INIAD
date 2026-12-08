@@ -13,6 +13,7 @@ import './styles/results.css';
 import './styles/student.css';
 import './styles/paperchat.css';
 import './styles/admin.css';
+import './styles/admindata.css';
 
 const root = document.getElementById('root');
 if (root === null) throw new Error('#root が見つからない');

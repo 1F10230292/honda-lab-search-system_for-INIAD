@@ -2,18 +2,22 @@ import {useState} from 'react';
 import type {FontSize} from '../api/adminTypes';
 import {AccountForm} from '../components/admin/AccountForm';
 import {AdminKeyDialog} from '../components/admin/AdminKeyDialog';
+import {DataTab} from '../components/admin/DataTab';
 import {Button} from '../components/ui/Button';
 import {useAdminSession} from '../hooks/useAdminSession';
 
 const FONTS: FontSize[] = ['標準', '大', '特大'];
 
 /** 管理画面のタブ。中身は、できたものから足していく。 */
-const TABS = [{id: 'settings', label: '設定'}] as const;
+const TABS = [
+  {id: 'data', label: 'データ'},
+  {id: 'settings', label: '設定'},
+] as const;
 type TabId = (typeof TABS)[number]['id'];
 
 export function AdminPage() {
   const session = useAdminSession();
-  const [tab, setTab] = useState<TabId>('settings');
+  const [tab, setTab] = useState<TabId>('data');
   const {me} = session;
 
   if (me === null) {
@@ -59,6 +63,7 @@ export function AdminPage() {
         ))}
       </nav>
       <main className="admin__main">
+        {tab === 'data' && <DataTab />}
         {tab === 'settings' && (
           <section aria-label="文字の大きさ">
             <h2 className="admin__heading">文字の大きさ</h2>
