@@ -14,9 +14,15 @@ MAX_CONVERSATIONS = 500
 @dataclass
 class EntryState:
     question: str = ""
+    # いま出しているフォームが何回目か、もう送られたか
+    form_round: int = 1
     form_used: bool = False
     fields: dict[str, list[ThesisCard]] = field(default_factory=dict)
+    # いま出している分野ボタンが何回目か（0 は、まだ出していない）、もう選ばれたか
+    fields_round: int = 0
     field_selected: bool = False
+    # この回の返事で、分野ボタンを出したか（出したら、選ばれるまで次のフォームは出さない）
+    offered_now: bool = False
 
 
 class ConversationStore:

@@ -79,7 +79,16 @@ class UpdateDataModelMessage(BaseModel):
     updateDataModel: UpdateDataModel  # noqa: N815
 
 
-A2uiMessage = CreateSurfaceMessage | UpdateDataModelMessage
+class DeleteSurface(BaseModel):
+    surfaceId: str  # noqa: N815
+
+
+class DeleteSurfaceMessage(BaseModel):
+    version: Literal["1.0"] = A2UI_VERSION
+    deleteSurface: DeleteSurface  # noqa: N815
+
+
+A2uiMessage = CreateSurfaceMessage | UpdateDataModelMessage | DeleteSurfaceMessage
 
 
 class ClientAction(BaseModel):

@@ -7,6 +7,8 @@ from app.schemas.a2ui import (
     CreateSurface,
     CreateSurfaceMessage,
     DataBinding,
+    DeleteSurface,
+    DeleteSurfaceMessage,
     FieldButtonsComponent,
     FieldOption,
     SearchFormComponent,
@@ -17,23 +19,31 @@ from app.schemas.a2ui import (
 SUBMIT_SEARCH = "submit_search"
 SELECT_FIELD = "select_field"
 FORM_LABEL = "どのようなことを検索したいか"
+# 2 回目からのフォーム（別のことを探し直せるように、回答のあとにもう一度出す。F-S59）
+NEXT_FORM_LABEL = "ほかに検索したいこと"
 FORM_PLACEHOLDER = "例：口コミサイトをスクレイピングして感情分析したい"
 
 
-def form_surface_id(conversation_id: str) -> str:
-    return f"form-{conversation_id}"
+def _numbered(prefix: str, conversation_id: str, round_number: int) -> str:
+    """1 回目は番号なし。2 回目からは、何回目かを後ろに付ける。"""
+    base = f"{prefix}-{conversation_id}"
+    return base if round_number <= 1 else f"{base}-{round_number}"
 
 
-def fields_surface_id(conversation_id: str) -> str:
-    return f"fields-{conversation_id}"
+def form_surface_id(conversation_id: str, round_number: int = 1) -> str:
+    return _numbered("form", conversation_id, round_number)
 
 
-def search_form(conversation_id: str) -> list[A2uiMessage]:
+def fields_surface_id(conversation_id: str, round_number: int = 1) -> str:
+    return _numbered("fields", conversation_id, round_number)
+
+
+def search_form(conversation_id: str, round_number: int = 1) -> list[A2uiMessage]:
     action = Action(
         event=ActionEvent(name=SUBMIT_SEARCH, context={"query": DataBinding(path="/query")})
     )
     form = SearchFormComponent(
-        label=FORM_LABEL,
+        label=FORM_LABEL if round_number <= 1 else NEXT_FORM_LABEL,
         placeholder=FORM_PLACEHOLDER,
         value=DataBinding(path="/query"),
         submitLabel="送る",
@@ -42,14 +52,16 @@ def search_form(conversation_id: str) -> list[A2uiMessage]:
         onSubmit=action,
     )
     surface = CreateSurface(
-        surfaceId=form_surface_id(conversation_id),
+        surfaceId=form_surface_id(conversation_id, round_number),
         components=[form],
         dataModel={"query": "", "used": False},
     )
     return [CreateSurfaceMessage(createSurface=surface)]
 
 
-def field_buttons(conversation_id: str, counts: dict[str, int]) -> list[A2uiMessage]:
+def field_buttons(
+    conversation_id: str, counts: dict[str, int], round_number: int = 1
+) -> list[A2uiMessage]:
     """counts は、分野名から件数への対応。学籍番号などは、ここに入りようがない形にしてある。"""
     options = [
         FieldOption(
@@ -65,7 +77,7 @@ def field_buttons(conversation_id: str, counts: dict[str, int]) -> list[A2uiMess
         selected=DataBinding(path="/selected"),
     )
     surface = CreateSurface(
-        surfaceId=fields_surface_id(conversation_id),
+        surfaceId=fields_surface_id(conversation_id, round_number),
         components=[buttons],
         dataModel={"used": False, "selected": ""},
     )
@@ -83,6 +95,11 @@ def mark_used(surface_id: str, selected: str | None = None) -> list[A2uiMessage]
         update = UpdateDataModel(surfaceId=surface_id, path="/selected", value=selected)
         messages.append(UpdateDataModelMessage(updateDataModel=update))
     return messages
+
+
+def remove(surface_id: str) -> list[A2uiMessage]:
+    """使われなかったフォームを会話から消す（下に新しいフォームを出すとき）。"""
+    return [DeleteSurfaceMessage(deleteSurface=DeleteSurface(surfaceId=surface_id))]
 
 
 def to_json(messages: list[A2uiMessage]) -> list[dict[str, object]]:

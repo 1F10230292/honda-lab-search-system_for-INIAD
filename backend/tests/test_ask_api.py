@@ -41,19 +41,19 @@ def ask(client, body, headers=KEY):
     return events, response.text
 
 
-def submit(query="画像認識"):
+def submit(query="画像認識", surface=f"form-{CONVERSATION}"):
     action = {
         "name": "submit_search",
-        "surfaceId": f"form-{CONVERSATION}",
+        "surfaceId": surface,
         "context": {"query": query},
     }
     return {"kind": "action", "action": action}
 
 
-def select(field):
+def select(field, surface=f"fields-{CONVERSATION}"):
     action = {
         "name": "select_field",
-        "surfaceId": f"fields-{CONVERSATION}",
+        "surfaceId": surface,
         "context": {"field": field},
     }
     return {"kind": "action", "action": action}
@@ -74,7 +74,7 @@ def test_start_shows_greeting_and_form(tmp_path):
 def test_five_or_fewer_hits_show_cards_without_buttons(tmp_path):
     client, _ = make_client(tmp_path, scripted_engine(picks(["T001", "T002", "T003"])))
     events, _ = ask(client, submit())
-    assert kinds(events) == ["a2ui", "status", "text", "cards", "done"]
+    assert kinds(events) == ["a2ui", "status", "text", "cards", "a2ui", "done"]
     assert "3 件だけ" in events[2][1]["text"]
     assert events[3][1]["question"] == "画像認識" and events[3][1]["source"] == "あなたの質問"
     cards = events[3][1]["cards"]
@@ -94,7 +94,7 @@ def test_six_or_more_hits_show_field_buttons_then_cards(tmp_path):
     assert [(o["label"], o["count"]) for o in options] == [("農業", 2), ("医療", 4)]
 
     events, _ = ask(client, select("医療"))
-    assert kinds(events) == ["a2ui", "text", "cards", "done"]
+    assert kinds(events) == ["a2ui", "text", "cards", "a2ui", "done"]
     assert len(events[2][1]["cards"]) == 4 and events[2][1]["source"] == "医療"
     # 二度目と、サーバーが出していない分野は受け付けない
     assert kinds(ask(client, select("農業"))[0]) == ["error", "done"]
@@ -112,14 +112,51 @@ def test_bad_grouping_falls_back_to_cards(tmp_path):
     }
     client, _ = make_client(tmp_path, scripted_engine(picks(ids), grouping), count=6)
     events, _ = ask(client, submit())
-    assert kinds(events)[-2:] == ["cards", "done"] and "a2ui" not in kinds(events)[1:]
+    # 分野ボタンは出さない（出る A2UI は、送信済みの印と、次のフォームだけ）
+    assert kinds(events)[-3:] == ["cards", "a2ui", "done"] and kinds(events).count("a2ui") == 2
 
 
-def test_follow_up_message_never_uses_a2ui(tmp_path):
+def created_surface(event):
+    return event[1]["messages"][0]["createSurface"]
+
+
+def test_form_comes_back_after_every_search(tmp_path):
+    engine = scripted_engine([picks(["T001"]), picks(["T002", "T003"])])
+    client, _ = make_client(tmp_path, engine)
+    events, _ = ask(client, submit())
+    second = created_surface(events[4])
+    assert second["surfaceId"] == f"form-{CONVERSATION}-2"
+    assert second["components"][0]["component"] == "SearchForm"
+    # 送信済みのフォームは、もう受け付けない。新しいフォームからは、探し直せる
+    assert kinds(ask(client, submit())[0]) == ["error", "done"]
+    events, _ = ask(client, submit("別のこと", second["surfaceId"]))
+    assert kinds(events) == ["a2ui", "status", "text", "cards", "a2ui", "done"]
+    assert created_surface(events[4])["surfaceId"] == f"form-{CONVERSATION}-3"
+
+
+def test_message_from_the_input_box_also_gets_field_buttons(tmp_path):
     ids = [f"T00{n}" for n in range(1, 7)]
-    client, _ = make_client(tmp_path, scripted_engine(picks(ids)), count=6)
+    grouping = {
+        "fields": [{"name": "農業", "thesis_ids": ids[:2]}, {"name": "医療", "thesis_ids": ids[2:]}]
+    }
+    engine = scripted_engine([picks(["T001"]), picks(ids)], grouping)
+    client, _ = make_client(tmp_path, engine, count=6)
+    ask(client, submit())
+    events, _ = ask(client, {"kind": "message", "message": "画像の研究をもっと"})
+    assert kinds(events) == ["status", "status", "text", "a2ui", "done"]
+    assert created_surface(events[3])["components"][0]["component"] == "FieldButtons"
+    events, _ = ask(client, select("農業"))
+    assert kinds(events) == ["a2ui", "text", "cards", "a2ui", "done"]
+    # 使われなかった前のフォームを消して、いちばん下に出し直す
+    old, new = events[3][1]["messages"]
+    assert old["deleteSurface"]["surfaceId"].startswith("form-")
+    assert new["createSurface"]["surfaceId"] != old["deleteSurface"]["surfaceId"]
+
+
+def test_message_with_few_hits_shows_cards_without_buttons(tmp_path):
+    client, _ = make_client(tmp_path, scripted_engine(picks(["T001", "T002"])))
     events, _ = ask(client, {"kind": "message", "message": "ほかには？"})
-    assert kinds(events) == ["status", "text", "cards", "done"]
+    assert kinds(events) == ["status", "text", "cards", "a2ui", "done"]
 
 
 def test_invented_thesis_ids_are_dropped(tmp_path):
@@ -131,10 +168,10 @@ def test_invented_thesis_ids_are_dropped(tmp_path):
 def test_without_key_uses_keyword_search_and_summary_as_headline(tmp_path):
     client, _ = make_client(tmp_path, scripted_engine(picks([])), count=7)
     events, _ = ask(client, submit(), headers={})
-    assert kinds(events) == ["a2ui", "status", "text", "cards", "done"]
+    assert kinds(events) == ["a2ui", "status", "text", "cards", "a2ui", "done"]
     card = events[3][1]["cards"][0]
     assert card["headline"] == card["thesis"]["summary"] and card["tags"] == []
-    assert events[4][1]["detail"]["retriever"] == "keyword"
+    assert events[5][1]["detail"]["retriever"] == "keyword"
 
 
 def test_student_id_and_key_never_leave_the_server(tmp_path):

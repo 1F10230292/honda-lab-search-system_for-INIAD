@@ -28,7 +28,7 @@ MODE_AGENT = "agent"
 async def answer_question(
     ctx: AskContext, trace: TurnTrace, api_key: str, history: list[ChatTurn], from_form: bool
 ) -> AsyncIterator[AskEvent]:
-    """from_form は、入口のフォームからの質問かどうか。分野ボタンを出すのは、そのときだけ。"""
+    """from_form は、フォームからの質問かどうか。分野ボタンは、入力欄からの質問でも出す。"""
     yield StatusEvent(text="検索しています")
     trace.session = ctx.new_session(api_key)
     if from_form:
@@ -50,7 +50,7 @@ async def answer_question(
         yield TextEvent(text=result.answer.text.strip() or NOT_FOUND)
         return
     cards = cards_from_picks(result.answer.picks, result.seen, ctx.has_paper)
-    if from_form and len(cards) >= FIELD_BUTTON_THRESHOLD:
+    if len(cards) >= FIELD_BUTTON_THRESHOLD:
         yield StatusEvent(text="分野に分けています")
         fields = await _split_into_fields(ctx, trace, api_key, cards)
         if fields is not None:
@@ -108,12 +108,16 @@ def _offer_fields(
 ) -> list[AskEvent]:
     state = ctx.conversations.get(trace.conversation_id)
     state.fields = fields
+    state.question = trace.question
+    state.fields_round += 1
+    state.field_selected = False
+    state.offered_now = True
     counts = {name: len(cards) for name, cards in fields.items()}
     if trace.entry is not None:
         trace.entry.hit_count = total
         trace.entry.buttons_shown = True
         trace.entry.fields = counts
-    messages = entry_messages.field_buttons(trace.conversation_id, counts)
+    messages = entry_messages.field_buttons(trace.conversation_id, counts, state.fields_round)
     guide = (
         f"関係しそうな論文が {total} 件ありました。分野ごとに分けたので、近いものを選んでください。"
     )
