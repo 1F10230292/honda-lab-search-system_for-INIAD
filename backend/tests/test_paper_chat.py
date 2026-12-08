@@ -1,0 +1,132 @@
+import json
+from concurrent.futures import ThreadPoolExecutor
+
+import pymupdf
+import pytest
+from fastapi.testclient import TestClient
+from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
+from pydantic_ai.models.function import FunctionModel
+
+from app.agents.engine import PydanticAiEngine
+from app.config import DataPaths
+from app.main import create_app
+from app.schemas.thesis import ThesisStatus
+from app.services.figure_image import render_figure
+from app.services.figure_matching import match
+from app.services.paper_chat_text import tidy
+from app.services.paper_content import extract_content
+from tests.factories import FAKE_STUDENT_ID, make_fields
+from tests.fake_ai import fake_embedder
+
+KEY = {"X-Api-Key": "test-key-not-real"}
+
+
+def picture() -> pymupdf.Pixmap:
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 200, 120))
+    pixmap.clear_with(180)
+    return pixmap
+
+
+def make_paper() -> bytes:
+    """1 ページ目：図1（画像の下に見出し）。1 ページ目の下に図2 の見出し、その画像は 2 ページ目の上。"""
+    document = pymupdf.open()
+    document.new_page()
+    document.new_page()
+    first, second = document[0], document[1]
+    first.insert_text((72, 60), "Body text mentions Fig. 1, Fig. 2 and Table 9.")
+    first.insert_image(pymupdf.Rect(72, 100, 272, 220), pixmap=picture())
+    first.insert_text((72, 240), "Fig. 1 Overview of the system")
+    first.insert_text((72, 800), "Fig. 2 Accuracy by epoch")
+    second.insert_image(pymupdf.Rect(72, 40, 272, 160), pixmap=picture())
+    second.insert_text((72, 400), "Conclusion text.")
+    return document.tobytes()
+
+
+def test_figures_are_found_and_matched_across_pages(tmp_path):
+    path = tmp_path / "paper.pdf"
+    path.write_bytes(make_paper())
+    content = extract_content(str(path))
+    assert [figure.labels for figure in content.figures] == [("図1",), ("図2",)]
+    first, second = content.figures
+    assert (first.cap_page, first.page) == (0, 0) and first.box is not None
+    assert (second.cap_page, second.page) == (0, 1) and second.box is not None
+    assert content.missing == {"表9": [0]}
+    for figure in content.figures:
+        image, kind = render_figure(str(path), figure)
+        assert kind == "image/png" and image.startswith(b"\x89PNG")
+    # 見出しと図が別のページのときは、つなげた 1 枚になる（見出しの分だけ、図より縦に長い）
+    joined = pymupdf.Pixmap(render_figure(str(path), second)[0])
+    assert joined.height > 120 * 2
+
+
+def test_matching_is_one_to_one_over_the_whole_paper():
+    # 見出しが上・画像が下の並びが続くとき、近い順に取ると 1 つずれる。全体で割り当てれば、ずれない
+    heights = [842.0]
+    captions = [(0, 72.0, 100.0, 300.0, 112.0), (0, 72.0, 300.0, 300.0, 312.0)]
+    rows = [(0, 72.0, 120.0, 300.0, 290.0), (0, 72.0, 320.0, 300.0, 500.0)]
+    assert match(captions, rows, heights) == {0: 0, 1: 1}
+
+
+def test_tidy_removes_markdown_and_math_marks():
+    assert tidy("## 結論\n**精度**は $x$ で \\(y\\) です。") == "結論\n精度は x で y です。"
+
+
+def chat_engine(seen: list[str]) -> PydanticAiEngine:
+    def respond(messages, info):
+        seen.append(json.dumps([str(message) for message in messages], ensure_ascii=False))
+        if not any(isinstance(part, ToolReturnPart) for m in messages for part in m.parts):
+            call = ToolCallPart("view_figures", {"labels": ["図1", "図77"], "pages": [2]})
+            return ModelResponse(parts=[call])
+        return ModelResponse(
+            parts=[TextPart("**全体の構成**は図のとおりです (p.1)。\n[[図1]]\n[[図77]]")]
+        )
+
+    return PydanticAiEngine(lambda api_key, model_name: FunctionModel(respond))
+
+
+@pytest.fixture
+def setup(tmp_path):
+    seen: list[str] = []
+    app = create_app(DataPaths(tmp_path), chat_engine(seen), fake_embedder, ThreadPoolExecutor(1))
+    theses = app.state.ask_context.theses
+    thesis = theses.insert(make_fields("公開の卒論"), ThesisStatus.APPROVED)
+    restricted = theses.insert(make_fields("確認が必要", restricted=True), ThesisStatus.APPROVED)
+    for record in (thesis, restricted):
+        app.state.papers.save(record, make_paper())
+    return TestClient(app), tmp_path, seen, thesis, restricted
+
+
+def chat(client, thesis_id, headers=KEY):
+    body = {"conversation_id": "conv-0001", "thesis_id": thesis_id, "question": "構成は？"}
+    return client.post("/api/paper_chat", json=body, headers=headers)
+
+
+def events_of(response):
+    blocks = response.text.strip().split("\n\n")
+    return [json.loads(block.split("\n", 1)[1].removeprefix("data: ")) for block in blocks]
+
+
+def test_ai_sees_figures_and_answer_carries_marks(setup):
+    client, data_dir, seen, thesis, _ = setup
+    events = events_of(chat(client, thesis.id))
+    assert [event["type"] for event in events] == ["status", "status", "status", "answer", "done"]
+    assert events[2]["text"] == "図1、p.2 を見ています"
+    answer = events[3]
+    assert "**" not in answer["text"]
+    # 一覧に無い図（図77）の印は、画像に結び付けない
+    assert answer["marks"] == {"[[図1]]": {"kind": "figure", "number": 0}}
+    assert client.get(f"/api/papers/{thesis.id}/figures/0").headers["content-type"] == "image/png"
+    assert client.get(f"/api/papers/{thesis.id}/figures/9").status_code == 404
+    # AI には論文の本文が渡る。学籍番号は渡らず、記録にも残らない。記録に回答の文は残さない
+    assert "Overview of the system" in seen[0] and FAKE_STUDENT_ID not in "".join(seen)
+    log = (data_dir / "logs" / "paper_chats.jsonl").read_text(encoding="utf-8")
+    assert '"viewed":["図1","p.2"]' in log and "全体の構成" not in log
+    assert FAKE_STUDENT_ID not in log and "test-key" not in log
+
+
+def test_paper_chat_needs_key_and_a_servable_paper(setup):
+    client, _, _, thesis, restricted = setup
+    assert chat(client, thesis.id, headers={}).status_code == 400
+    assert chat(client, restricted.id).status_code == 404
+    assert chat(client, "T999").status_code == 404
+    assert client.get(f"/api/papers/{restricted.id}/figures/0").status_code == 404

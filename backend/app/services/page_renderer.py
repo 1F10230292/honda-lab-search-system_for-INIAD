@@ -16,6 +16,8 @@ MAX_WIDTH_PX = 1400
 JPEG_OVER_BYTES = 600_000
 
 PageKey = tuple[str, int, int, int]
+CacheKey = tuple[str | int, ...]
+Image = tuple[bytes, str]
 T = TypeVar("T")
 
 
@@ -47,32 +49,37 @@ def read_page_text(path: str, page_index: int) -> str:
 class PageRenderer:
     def __init__(self, executor: Executor | None = None) -> None:
         self._executor = executor or ProcessPoolExecutor(max_workers=RENDER_WORKERS)
-        self._cache: OrderedDict[PageKey, tuple[bytes, str]] = OrderedDict()
+        self._cache: OrderedDict[CacheKey, Image] = OrderedDict()
         self._cache_bytes = 0
         # 同時に描く数をしぼる。待つ順番は来た順なので、1 人が大量に頼んでも、ほかの人が割り込める
         self._slots = asyncio.Semaphore(RENDER_WORKERS)
 
-    async def page_image(self, path: Path, key: PageKey) -> tuple[bytes, str]:
+    async def page_image(self, path: Path, key: PageKey) -> Image:
+        return await self.cached_image(key, render_page, str(path), key[3])
+
+    async def cached_image(self, key: CacheKey, work: Callable[..., Image], *args: object) -> Image:
+        """画像を作る仕事を頼む。同じ key のものを前に作っていれば、それを返す。"""
         cached = self._cache.get(key)
         if cached is not None:
             self._cache.move_to_end(key)
             return cached
         async with self._slots:
-            image = await self._run(render_page, str(path), key[3])
+            image = await self.run(work, *args)
         self._remember(key, image)
         return image
 
     async def page_text(self, path: Path, page_index: int) -> str:
-        return await self._run(read_page_text, str(path), page_index)
+        return await self.run(read_page_text, str(path), page_index)
 
-    async def _run(self, work: Callable[[str, int], T], path: str, page_index: int) -> T:
+    async def run(self, work: Callable[..., T], *args: object) -> T:
+        """PDF を扱う仕事を、別プロセスで行う（引数と結果は、プロセスの間で渡せる形にする）。"""
         loop = asyncio.get_running_loop()
         try:
-            return await loop.run_in_executor(self._executor, work, path, page_index)
+            return await loop.run_in_executor(self._executor, work, *args)
         except BrokenExecutor:
             # 描くプロセスが落ちると、二度と使えない。作り直し、今回はこの中で描く
             self._executor = ProcessPoolExecutor(max_workers=RENDER_WORKERS)
-            return await asyncio.to_thread(work, path, page_index)
+            return await asyncio.to_thread(work, *args)
 
     def warm_up(self) -> None:
         """最初の 1 枚を待たせないよう、起動のときにプロセスを起こしておく。"""
@@ -82,7 +89,7 @@ class PageRenderer:
     def close(self) -> None:
         self._executor.shutdown(wait=False, cancel_futures=True)
 
-    def _remember(self, key: PageKey, image: tuple[bytes, str]) -> None:
+    def _remember(self, key: CacheKey, image: Image) -> None:
         self._cache[key] = image
         self._cache_bytes += len(image[0])
         # 上限を超えたら、長く使っていないページから忘れる

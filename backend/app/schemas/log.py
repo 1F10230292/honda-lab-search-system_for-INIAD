@@ -43,6 +43,23 @@ class TurnRecord(BaseModel):
     entry: EntryLog | None = None
 
 
+class PaperChatRecord(BaseModel):
+    """「AI と話す」の記録。回答の文は残さない（論文の本文に書かれた氏名が入りうるため）。"""
+
+    time: str
+    turn_id: str
+    conversation_id: str
+    thesis_id: str
+    question: str
+    answer_chars: int = 0
+    history_count: int = 0
+    viewed: list[str] = Field(default_factory=list)
+    tokens: int = 0
+    seconds: float = 0.0
+    error: str = ""
+    version: str = ""
+
+
 class ActionRecord(BaseModel):
     """評価や、カードのボタンを押したことの記録。"""
 

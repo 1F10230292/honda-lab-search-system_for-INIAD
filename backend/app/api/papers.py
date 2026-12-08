@@ -10,6 +10,7 @@ from app.repositories.paper_files import FileStamp
 from app.schemas.paper import PaperInfo, PaperText
 from app.schemas.thesis import ThesisRecord
 from app.services.page_renderer import PageRenderer
+from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry, download_name
 from app.services.pdf_check import PaperError, check_pdf
 
@@ -25,6 +26,11 @@ def registry_of(request: Request) -> PaperRegistry:
 def renderer_of(request: Request) -> PageRenderer:
     renderer: PageRenderer = request.app.state.page_renderer
     return renderer
+
+
+def reader_of(request: Request) -> PaperReader:
+    reader: PaperReader = request.app.state.paper_chat.reader
+    return reader
 
 
 Registry = Annotated[PaperRegistry, Depends(registry_of)]
@@ -74,6 +80,23 @@ async def paper_text(
         raise HTTPException(status_code=404, detail="そのページはありません。")
     text = await renderer.page_text(registry.files.path(thesis.id), page - 1)
     return PaperText(page=page, text=text)
+
+
+@router.get("/{thesis_id}/figures/{index}")
+async def paper_figure(
+    thesis_id: str,
+    index: int,
+    registry: Registry,
+    reader: Annotated[PaperReader, Depends(reader_of)],
+) -> Response:
+    """「AI と話す」の回答に出す、図・表の画像。index は 0 から。"""
+    thesis, stamp = _servable(registry, thesis_id)
+    path = registry.files.path(thesis.id)
+    content = await reader.content(thesis.id, path, stamp)
+    if not 0 <= index < len(content.figures):
+        raise HTTPException(status_code=404, detail="その図・表はありません。")
+    image, media_type = await reader.figure_image(thesis.id, path, stamp, content, index)
+    return Response(image, media_type=media_type, headers={"Cache-Control": "private, max-age=300"})
 
 
 @router.get("/{thesis_id}/download")

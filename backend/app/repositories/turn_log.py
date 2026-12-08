@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 TURNS_FILE = "turns.jsonl"
 ACTIONS_FILE = "actions.jsonl"
+PAPER_CHATS_FILE = "paper_chats.jsonl"
 
 
 class TurnLog:
@@ -20,6 +21,9 @@ class TurnLog:
 
     def append_action(self, record: BaseModel) -> None:
         self._append(ACTIONS_FILE, record)
+
+    def append_paper_chat(self, record: BaseModel) -> None:
+        self._append(PAPER_CHATS_FILE, record)
 
     def read_lines(self, file_name: str) -> list[str]:
         path = self._directory / file_name

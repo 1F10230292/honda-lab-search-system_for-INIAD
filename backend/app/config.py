@@ -18,6 +18,10 @@ AI_TIMEOUT_SECONDS = 90
 # これ以上なら分野ボタンを出す（要件定義書 F-S51）
 FIELD_BUTTON_THRESHOLD = 6
 
+# 「AI と話す」で、1 つの質問のあいだに AI が見られる画像の数と、頼める回数（F-S44）
+PAPER_CHAT_MAX_VIEWS = 4
+PAPER_CHAT_MAX_ROUNDS = 3
+
 MAX_QUESTION_CHARS = 500
 MAX_PDF_BYTES = 100 * 1024 * 1024
 
