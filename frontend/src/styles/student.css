@@ -214,3 +214,42 @@
     align-items: stretch;
   }
 }
+
+.dialog--wide {
+  width: min(960px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  padding: var(--space-4);
+}
+
+.viewer__close {
+  float: right;
+}
+
+.viewer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  clear: both;
+  padding: var(--space-3) 0;
+}
+
+/* ページの移動ボタンは、薄い青（紺を薄めた色）にして、ほかのボタンと見分けやすくする */
+.viewer__move:not(:disabled) {
+  border-color: var(--navy-pale);
+  background: var(--navy-pale);
+}
+
+.viewer__pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.viewer__page {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grey-300);
+  background: var(--white);
+}

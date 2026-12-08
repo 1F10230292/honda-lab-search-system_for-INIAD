@@ -1,6 +1,6 @@
 import {A2uiSurface} from '@a2ui/react';
 import type {EntryProcessor} from '../a2ui/entryProcessor';
-import type {EventKind} from '../api/askTypes';
+import type {EventKind, ThesisCard} from '../api/askTypes';
 import type {AssistantItem} from '../hooks/conversationTypes';
 import {AnswerFooter} from './AnswerFooter';
 import {ThesisCardView} from './ThesisCardView';
@@ -8,10 +8,11 @@ import {ThesisCardView} from './ThesisCardView';
 type AssistantMessageProps = {
   item: AssistantItem;
   processor: EntryProcessor;
-  onEvent: (kind: EventKind, thesisId?: string, position?: number) => void;
+  onEvent: (kind: EventKind, card?: ThesisCard, position?: number) => void;
+  canChat: boolean;
 };
 
-export function AssistantMessage({item, processor, onEvent}: AssistantMessageProps) {
+export function AssistantMessage({item, processor, onEvent, canChat}: AssistantMessageProps) {
   // 評価を付けられるのは、質問への答え（カードか文章）だけ。フォームや分野ボタンを出しただけの発言には付けない
   const isAnswer = item.cards.length > 0 || (item.texts.length > 0 && item.surfaceIds.length === 0);
   const answered = item.done && isAnswer;
@@ -30,7 +31,8 @@ export function AssistantMessage({item, processor, onEvent}: AssistantMessagePro
         <ThesisCardView
           key={card.thesis.id}
           card={card}
-          onPaperAction={kind => onEvent(kind, card.thesis.id, index)}
+          canChat={canChat}
+          onPaperAction={kind => onEvent(kind, card, index)}
         />
       ))}
       {item.status !== '' && (

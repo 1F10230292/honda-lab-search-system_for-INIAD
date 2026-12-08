@@ -31,6 +31,12 @@ disallow_untyped_defs = false
 disallow_incomplete_defs = false
 disallow_untyped_calls = false
 check_untyped_defs = false
+warn_return_any = false
+
+# PyMuPDF には型の情報が無い
+[[tool.mypy.overrides]]
+module = ["app.services.pdf_check", "app.services.page_renderer", "app.services.figures", "app.services.paper_matching"]
+disallow_untyped_calls = false
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

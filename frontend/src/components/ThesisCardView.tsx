@@ -7,9 +7,11 @@ type ThesisCardViewProps = {
   card: ThesisCard;
   /** 読む・AI と話す・ダウンロードを押したとき（記録と、窓を開く処理は、呼ぶ側が行う）。 */
   onPaperAction: (kind: Extract<EventKind, 'read' | 'chat' | 'download'>) => void;
+  /** AI と話せるのは、キーがあるときだけ。 */
+  canChat: boolean;
 };
 
-export function ThesisCardView({card, onPaperAction}: ThesisCardViewProps) {
+export function ThesisCardView({card, onPaperAction, canChat}: ThesisCardViewProps) {
   const {thesis} = card;
   return (
     <Card className="thesis-card">
@@ -38,9 +40,11 @@ export function ThesisCardView({card, onPaperAction}: ThesisCardViewProps) {
             <Button onClick={() => onPaperAction('read')}>
               <BookOpen size={16} aria-hidden /> 論文を読む
             </Button>
-            <Button onClick={() => onPaperAction('chat')}>
-              <MessageSquare size={16} aria-hidden /> AI と話す
-            </Button>
+            {canChat && (
+              <Button onClick={() => onPaperAction('chat')}>
+                <MessageSquare size={16} aria-hidden /> AI と話す
+              </Button>
+            )}
             <Button onClick={() => onPaperAction('download')}>
               <Download size={16} aria-hidden /> ダウンロード
             </Button>
