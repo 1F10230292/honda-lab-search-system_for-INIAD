@@ -4,6 +4,7 @@
 結果の文には、ファイルの名前ではなく卒論の番号を書く（名前には氏名が入っていることが多いため）。
 """
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -16,6 +17,8 @@ from app.services.pdf_check import PaperError
 
 # 要点と索引を作る処理。知らせる文を返す。できなければ、理由を付けて例外を投げる
 Finisher = Callable[[], str]
+FINISH_FAILED = "要点・索引の更新に失敗しました（「要点・索引」からやり直せます）。"
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -105,14 +108,50 @@ def apply_row(theses: ThesisRepository, item: PlanItem, edit: RowEdit) -> tuple[
     return target.id, False
 
 
-def result_text(job: Job, new: int, updated: int, error: str, finish: str | None) -> None:
+@dataclass
+class PublishWork:
+    plan: list[PlanItem]
+    edits: list[RowEdit]
+    # (論文ファイルの中身, 行の番号)
+    papers: list[tuple[bytes, int]]
+    finisher: Finisher | None
+
+
+def run_publish(
+    theses: ThesisRepository, papers: PaperRegistry, work: PublishWork, job: Job
+) -> None:
+    """卒論を書き込み、論文ファイルを保存し、選んでいれば要点と索引を作る。結果は job に入れる。"""
+    new = updated = 0
+    failed, finish, finish_failed = False, None, False
+    try:
+        ids: dict[int, str] = {}
+        for index, (item, edit) in enumerate(zip(work.plan, work.edits, strict=True)):
+            ids[index], is_new = apply_row(theses, item, edit)
+            new, updated = new + is_new, updated + (not is_new)
+        for data, index in work.papers:
+            job.batch.save(papers, theses, ids[index], data)
+        if work.finisher is not None:
+            job.stage = "要点と索引を作っています"
+            try:
+                finish = work.finisher()
+            except Exception:
+                logger.exception("要点・索引の更新に失敗")
+                finish, finish_failed = FINISH_FAILED, True
+    except Exception:  # 思いがけない失敗でも、「公開中」の表示のままにしない
+        logger.exception("公開の処理に失敗")
+        failed = True
+    _set_result(job, new, updated, failed, finish)
+    job.warn = job.warn or finish_failed
+
+
+def _set_result(job: Job, new: int, updated: int, failed: bool, finish: str | None) -> None:
     """公開の結果を、知らせる文にして job に入れる。"""
     text = f"公開しました（追加 {new} 件・更新 {updated} 件）。"
     warn = False
     if job.batch.total:
         papers_text, warn = job.batch.result()
         text += "\n" + papers_text
-    if error:
+    if failed:
         text += "\n途中でうまくいかなかったため、一部しか公開できていないかもしれません。"
         text += "「データ」の一覧で確かめてください。"
         warn = True

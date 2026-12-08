@@ -7,6 +7,7 @@ import {Button} from '../ui/Button';
 import {TextInput} from '../ui/TextInput';
 import {ConfirmDialog, type Confirmation} from './ConfirmDialog';
 import {DataCounts} from './DataCounts';
+import {BulkPapersDialog} from './BulkPapersDialog';
 import {ThesisEditDialog} from './ThesisEditDialog';
 import {ThesisList} from './ThesisList';
 
@@ -23,6 +24,7 @@ export function DataTab() {
   const [text, setText] = useState('');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [editing, setEditing] = useState<string | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const shown = filterTheses(data.theses, filter, text);
   const orphans = data.overview?.orphan_papers ?? [];
@@ -103,6 +105,9 @@ export function DataTab() {
         >
           選んだ卒論を削除
         </Button>
+        <Button variant="text" onClick={() => setBulkOpen(true)}>
+          論文ファイルをまとめて登録
+        </Button>
         <a className="data-tools__link" href={EXPORT_URL} download>
           一覧を CSV で保存
         </a>
@@ -118,6 +123,15 @@ export function DataTab() {
         </p>
       )}
       <ThesisList theses={shown} selected={selected} onToggle={toggle} onOpen={setEditing} />
+      {bulkOpen && (
+        <BulkPapersDialog
+          onClose={() => setBulkOpen(false)}
+          onDone={text => {
+            setBulkOpen(false);
+            void data.run(async () => text);
+          }}
+        />
+      )}
       {editing !== null && (
         <ThesisEditDialog
           thesisId={editing}

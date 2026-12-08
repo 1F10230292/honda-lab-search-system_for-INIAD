@@ -4,7 +4,6 @@
 プログラムが動いている間だけ覚え、公開が終わったら捨てる。データベースに書くのは、公開のときだけ。
 """
 
-import logging
 import re
 import threading
 from dataclasses import dataclass
@@ -13,15 +12,13 @@ from app.repositories.thesis_repository import ThesisRepository
 from app.schemas.intake import CsvInfo, IntakeRow, IntakeView, JobView, RowEdit
 from app.services.csv_rows import CsvContent, read_csv
 from app.services.file_stash import FileStash, StashedFile
-from app.services.intake_job import Finisher, Job, PaperBatch, apply_row, result_text
+from app.services.intake_job import Finisher, Job, PaperBatch, PublishWork, run_publish
 from app.services.intake_plan import PlanItem, make_plan
 from app.services.intake_views import default_edit, file_views, similar_choices, url_issues
 from app.services.paper_registry import PaperRegistry
 
 STALE = "CSV が選ばれていないか、内容が変わりました。最初の画面から、やり直してください。"
 RUNNING = "公開の処理が、まだ終わっていません。終わってから、やり直してください。"
-FINISH_FAILED = "要点・索引の更新に失敗しました（「要点・索引」からやり直せます）。"
-logger = logging.getLogger(__name__)
 
 
 class IntakeError(Exception):
@@ -123,10 +120,8 @@ class IntakeService:
             pairs = self._pairs(picks, len(plan))
             job = Job(PaperBatch(total=len(pairs)))
             self._job = job
-        work = threading.Thread(
-            target=self._run, args=(plan, edits, pairs, job, finisher), daemon=True
-        )
-        work.start()
+        work = PublishWork(plan, edits, [(file.data, index) for file, index in pairs], finisher)
+        threading.Thread(target=self._run, args=(work, job), daemon=True).start()
         return job.view()
 
     def reset(self) -> None:
@@ -143,8 +138,16 @@ class IntakeService:
             index=index,
             action="update" if target else "new",
             target_id=target_id,
-            has_paper=bool(target) and self._papers.files.stamp(target_id) is not None,
+            has_paper=target is not None and self._keeps_paper(item),
         )
+
+    def _keeps_paper(self, item: PlanItem) -> bool:
+        """更新のあとも、いまの論文ファイルが学生に出るか（学籍番号が変わると、出なくなる）。"""
+        target = item.target
+        if target is None or self._papers.files.stamp(target.id) is None:
+            return False
+        same_student = (item.row.student_id or target.student_id) == target.student_id
+        return same_student and self._papers.is_bound(target)
 
     def _pairs(self, picks: dict[str, str], rows: int) -> list[tuple[StashedFile, int]]:
         """(預かっているファイル, 行の番号) の組。同じ行に 2 つは不可（F-A28）。"""
@@ -161,38 +164,12 @@ class IntakeService:
             chosen[index] = by_key[key]
         return [(file, index) for index, file in sorted(chosen.items())]
 
-    def _run(
-        self,
-        plan: list[PlanItem],
-        edits: list[RowEdit],
-        pairs: list[tuple[StashedFile, int]],
-        job: Job,
-        finisher: Finisher | None,
-    ) -> None:
-        new = updated = 0
-        error, finish, finish_failed = "", None, False
+    def _run(self, work: PublishWork, job: Job) -> None:
         try:
-            ids: dict[int, str] = {}
-            for index, (item, edit) in enumerate(zip(plan, edits, strict=True)):
-                ids[index], is_new = apply_row(self._theses, item, edit)
-                new, updated = new + is_new, updated + (not is_new)
-            for file, index in pairs:
-                job.batch.save(self._papers, self._theses, ids[index], file.data)
-            if finisher is not None:
-                job.stage = "要点と索引を作っています"
-                try:
-                    finish = finisher()
-                except Exception:
-                    logger.exception("要点・索引の更新に失敗")
-                    finish, finish_failed = FINISH_FAILED, True
-        except Exception as failure:  # 思いがけない失敗でも、「公開中」の表示のままにしない
-            logger.exception("公開の処理に失敗")
-            error = type(failure).__name__
+            run_publish(self._theses, self._papers, work, job)
         finally:
             with self._lock:
                 self._forget()
-                result_text(job, new, updated, error, finish)
-                job.warn = job.warn or finish_failed
                 job.done = True
 
     def _forget(self) -> None:

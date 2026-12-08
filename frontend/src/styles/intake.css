@@ -1,0 +1,161 @@
+/* 管理画面の「卒論を登録」と、論文ファイルの登録先を確かめる一覧。 */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-6);
+  padding: 0 0 var(--space-3);
+  border-bottom: 1px solid var(--grey-300);
+  list-style: none;
+}
+
+.steps__item {
+  color: var(--grey-500);
+}
+
+.steps__item[aria-current='step'] {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.steps__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.intake__text {
+  margin: 0 0 var(--space-3);
+}
+
+.intake__list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--grey-300);
+  list-style: none;
+}
+
+.intake__row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--grey-300);
+}
+
+.intake__row .button--text {
+  align-self: flex-start;
+}
+
+.intake__title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.intake__meta {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--grey-700);
+}
+
+.intake__similar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.intake__restart {
+  margin: var(--space-6) 0 0;
+}
+
+.job {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.job__stage,
+.job__count,
+.job__note,
+.job__result {
+  margin: 0;
+}
+
+.job__stage {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.job__note {
+  font-size: 0.875rem;
+  color: var(--grey-700);
+}
+
+.job__result {
+  align-self: stretch;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background: var(--white);
+  white-space: pre-wrap;
+}
+
+.job__result--warn {
+  border-color: var(--navy);
+  border-left-width: 4px;
+}
+
+/* 横に長い表は、表の中だけを横に動かせるようにする（画面全体は、はみ出させない） */
+.match {
+  margin: var(--space-3) 0;
+  overflow-x: auto;
+}
+
+.match__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.match__table th,
+.match__table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--grey-300);
+  text-align: left;
+  vertical-align: top;
+}
+
+.match__table th {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--grey-700);
+  white-space: nowrap;
+}
+
+.match__table select {
+  min-width: 14em;
+}
+
+.match__name {
+  overflow-wrap: anywhere;
+}
+
+.match__id {
+  white-space: nowrap;
+}
+
+.match__note {
+  font-size: 0.875rem;
+  color: var(--grey-700);
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: var(--navy);
+  border-width: 2px;
+}

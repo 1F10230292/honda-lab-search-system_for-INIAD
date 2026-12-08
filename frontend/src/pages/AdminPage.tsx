@@ -3,6 +3,7 @@ import type {FontSize} from '../api/adminTypes';
 import {AccountForm} from '../components/admin/AccountForm';
 import {AdminKeyDialog} from '../components/admin/AdminKeyDialog';
 import {DataTab} from '../components/admin/DataTab';
+import {IntakeTab} from '../components/admin/intake/IntakeTab';
 import {Button} from '../components/ui/Button';
 import {useAdminSession} from '../hooks/useAdminSession';
 
@@ -10,6 +11,7 @@ const FONTS: FontSize[] = ['標準', '大', '特大'];
 
 /** 管理画面のタブ。中身は、できたものから足していく。 */
 const TABS = [
+  {id: 'intake', label: '卒論を登録'},
   {id: 'data', label: 'データ'},
   {id: 'settings', label: '設定'},
 ] as const;
@@ -63,6 +65,7 @@ export function AdminPage() {
         ))}
       </nav>
       <main className="admin__main">
+        {tab === 'intake' && <IntakeTab apiKey={session.apiKey} />}
         {tab === 'data' && <DataTab />}
         {tab === 'settings' && (
           <section aria-label="文字の大きさ">
