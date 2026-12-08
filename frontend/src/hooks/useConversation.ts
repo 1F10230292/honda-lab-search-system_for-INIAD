@@ -1,13 +1,14 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {applyMessages, createEntryBridge} from '../a2ui/entryProcessor';
 import type {AskRequest, ClientAction} from '../api/askTypes';
+import type {KeyChoice} from '../api/postSse';
 import {ask} from '../api/studentApi';
 import {applyEvent, replaceItem, toHistory} from './conversationReducer';
 import {emptyAssistant, newId, type ChatItem} from './conversationTypes';
 
 type RequestBody = Omit<AskRequest, 'conversation_id' | 'history'>;
 
-export function useConversation(apiKey: string, ready: boolean) {
+export function useConversation(key: KeyChoice, ready: boolean) {
   const [conversationId, setConversationId] = useState(newId);
   const [items, setItems] = useState<ChatItem[]>([]);
   const [busy, setBusy] = useState(false);
@@ -22,7 +23,7 @@ export function useConversation(apiKey: string, ready: boolean) {
       const history = toHistory(itemsRef.current);
       const added: ChatItem[] = userText ? [{id: newId(), role: 'user', text: userText, shown}, answer] : [answer];
       setItems(current => [...current, ...added]);
-      await ask({...body, conversation_id: conversationId, history}, apiKey, event => {
+      await ask({...body, conversation_id: conversationId, history}, key, event => {
         const surfaceIds = event.type === 'a2ui' ? applyMessages(processor, event.messages) : [];
         answer = applyEvent(answer, event, surfaceIds);
         const snapshot = answer;
@@ -30,7 +31,7 @@ export function useConversation(apiKey: string, ready: boolean) {
       });
       setBusy(false);
     },
-    [apiKey, conversationId, processor],
+    [key, conversationId, processor],
   );
 
   // 部品が押されたときに呼ばれる関数と、送る履歴は、いつも最新のものを見るようにしておく

@@ -5,7 +5,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 
-from app.api.security import api_key_header, require_same_origin
+from app.api.security import (
+    SavedKeyPolicy,
+    effective_api_key,
+    require_same_origin,
+    saved_key_policy,
+)
 from app.api.sse import to_sse
 from app.repositories.thesis_repository import now_text
 from app.schemas.ask import AskRequest
@@ -32,13 +37,17 @@ Context = Annotated[AskContext, Depends(ask_context)]
 
 
 @router.get("/config")
-async def get_config() -> ConfigResponse:
-    return ConfigResponse(examples=EXAMPLE_QUESTIONS, stored_key_available=False)
+async def get_config(
+    request: Request, policy: Annotated[SavedKeyPolicy, Depends(saved_key_policy)]
+) -> ConfigResponse:
+    # キーそのものは返さない。使えるかどうかだけを知らせる
+    stored = policy.key_for(request) != ""
+    return ConfigResponse(examples=EXAMPLE_QUESTIONS, stored_key_available=stored)
 
 
 @router.post("/ask", dependencies=[Depends(require_same_origin)])
 async def ask(
-    body: AskRequest, ctx: Context, api_key: Annotated[str, Depends(api_key_header)]
+    body: AskRequest, ctx: Context, api_key: Annotated[str, Depends(effective_api_key)]
 ) -> StreamingResponse:
     events = to_sse(stream_answer(ctx, body, api_key))
     # 途中の中継でためこまれると、進み具合が届かない。ためずに流すよう頼む

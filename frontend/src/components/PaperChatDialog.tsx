@@ -1,6 +1,7 @@
 import {X} from 'lucide-react';
 import {useEffect, useRef} from 'react';
 import {markImageUrl} from '../api/paperChatApi';
+import type {KeyChoice} from '../api/postSse';
 import {splitAnswer} from '../hooks/answerParts';
 import {usePaperChat, type PaperChatLine} from '../hooks/usePaperChat';
 import {Composer} from './Composer';
@@ -11,13 +12,13 @@ type PaperChatDialogProps = {
   thesisId: string;
   title: string;
   conversationId: string;
-  apiKey: string;
+  keyChoice: KeyChoice;
   onClose: () => void;
 };
 
 /** 1 つの論文について、AI と話す窓。AI は論文の本文を読んで答え、必要なら図・表の画像を出す。 */
-export function PaperChatDialog({thesisId, title, conversationId, apiKey, onClose}: PaperChatDialogProps) {
-  const chat = usePaperChat(thesisId, conversationId, apiKey);
+export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onClose}: PaperChatDialogProps) {
+  const chat = usePaperChat(thesisId, conversationId, keyChoice);
   const bottom = useRef<HTMLDivElement>(null);
   useEffect(() => {
     bottom.current?.scrollIntoView({block: 'nearest'});

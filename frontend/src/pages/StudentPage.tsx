@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import type {EventKind, ThesisCard} from '../api/askTypes';
+import type {ConfigResponse, EventKind, ThesisCard} from '../api/askTypes';
 import {downloadUrl} from '../api/paperApi';
 import {fetchConfig, sendEvent} from '../api/studentApi';
 import {ChatPane} from '../components/ChatPane';
@@ -12,15 +12,18 @@ import {useApiKey} from '../hooks/useApiKey';
 import {useConversation} from '../hooks/useConversation';
 import {pickResults} from '../hooks/resultsView';
 
+const NO_CONFIG: ConfigResponse = {examples: [], stored_key_available: false};
+
 export function StudentPage() {
-  const key = useApiKey();
-  const chat = useConversation(key.apiKey, key.decided);
-  const [examples, setExamples] = useState<string[]>([]);
+  // 設定が届くまでは、キーの窓を出さない（この PC に保存したキーを使えるかが、まだ分からないため）
+  const [config, setConfig] = useState<ConfigResponse | null>(null);
+  const key = useApiKey(config?.stored_key_available ?? false);
+  const chat = useConversation(key.choice, config !== null && key.decided);
   const [reading, setReading] = useState<ThesisCard | null>(null);
   const [talking, setTalking] = useState<ThesisCard | null>(null);
 
   useEffect(() => {
-    fetchConfig().then(config => setExamples(config.examples), () => setExamples([]));
+    fetchConfig().then(setConfig, () => setConfig(NO_CONFIG));
   }, []);
 
   const record = (turnId: string, kind: EventKind, card?: ThesisCard, position?: number) => {
@@ -55,11 +58,11 @@ export function StudentPage() {
           items={chat.items}
           processor={chat.processor}
           busy={chat.busy}
-          examples={examples}
+          examples={config?.examples ?? []}
           onSend={chat.sendMessage}
           onRate={record}
         />
-        <ResultsPane view={pickResults(chat.items)} canChat={key.apiKey !== ''} onEvent={record} />
+        <ResultsPane view={pickResults(chat.items)} canChat={key.hasAi} onEvent={record} />
       </main>
       {reading !== null && (
         <PaperViewer thesisId={reading.thesis.id} title={reading.thesis.title} onClose={() => setReading(null)} />
@@ -69,11 +72,11 @@ export function StudentPage() {
           thesisId={talking.thesis.id}
           title={talking.thesis.title}
           conversationId={chat.conversationId}
-          apiKey={key.apiKey}
+          keyChoice={key.choice}
           onClose={() => setTalking(null)}
         />
       )}
-      {key.dialogOpen && (
+      {config !== null && key.dialogOpen && (
         <KeyDialog canCancel={key.decided} onSave={key.save} onKeyless={key.useWithoutKey} onCancel={key.cancel} />
       )}
     </div>

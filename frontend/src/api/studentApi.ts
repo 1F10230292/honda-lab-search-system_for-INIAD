@@ -1,5 +1,5 @@
 import type {AskEvent, AskRequest, ConfigResponse, EventRequest} from './askTypes';
-import {NETWORK_ERROR, postSse} from './postSse';
+import {NETWORK_ERROR, postSse, type KeyChoice} from './postSse';
 
 export async function fetchConfig(): Promise<ConfigResponse> {
   const response = await fetch('/api/config');
@@ -10,8 +10,8 @@ export async function fetchConfig(): Promise<ConfigResponse> {
 const ASK_EVENTS = ['status', 'text', 'a2ui', 'cards', 'error', 'done'] as const;
 
 /** 質問を送り、届いたイベントを順に onEvent へ渡す。 */
-export function ask(request: AskRequest, apiKey: string, onEvent: (event: AskEvent) => void): Promise<void> {
-  return postSse<AskEvent>('/api/ask', ASK_EVENTS, request, apiKey, onEvent);
+export function ask(request: AskRequest, key: KeyChoice, onEvent: (event: AskEvent) => void): Promise<void> {
+  return postSse<AskEvent>('/api/ask', ASK_EVENTS, request, key, onEvent);
 }
 
 export async function sendEvent(request: EventRequest): Promise<void> {

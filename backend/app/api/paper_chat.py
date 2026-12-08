@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from app.api.papers import NOT_SERVABLE
-from app.api.security import api_key_header, require_same_origin
+from app.api.security import effective_api_key, require_same_origin
 from app.api.sse import to_sse
 from app.schemas.paper_chat import PaperChatRequest
 from app.services.paper_chat_service import PaperChatContext, stream_paper_chat
@@ -23,7 +23,7 @@ def chat_context(request: Request) -> PaperChatContext:
 async def paper_chat(
     body: PaperChatRequest,
     ctx: Annotated[PaperChatContext, Depends(chat_context)],
-    api_key: Annotated[str, Depends(api_key_header)],
+    api_key: Annotated[str, Depends(effective_api_key)],
 ) -> StreamingResponse:
     if not api_key:
         raise HTTPException(status_code=400, detail="この機能には API キーが必要です。")

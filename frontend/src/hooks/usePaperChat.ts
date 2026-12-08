@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {paperChat} from '../api/paperChatApi';
+import type {KeyChoice} from '../api/postSse';
 import type {ChatLine, Mark, PaperChatEvent} from '../api/paperChatTypes';
 import {newId} from './conversationTypes';
 
@@ -33,7 +34,7 @@ function toHistory(lines: PaperChatLine[]): ChatLine[] {
 }
 
 /** 1 つの論文について AI と話すための状態。窓を閉じると、やり取りは消える。 */
-export function usePaperChat(thesisId: string, conversationId: string, apiKey: string) {
+export function usePaperChat(thesisId: string, conversationId: string, key: KeyChoice) {
   const [lines, setLines] = useState<PaperChatLine[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -43,7 +44,7 @@ export function usePaperChat(thesisId: string, conversationId: string, apiKey: s
     const history = toHistory(lines);
     setLines(current => [...current, {id: newId(), role: 'user', text: question}, answer]);
     const request = {conversation_id: conversationId, thesis_id: thesisId, question, history};
-    await paperChat(request, apiKey, event => {
+    await paperChat(request, key, event => {
       answer = applyEvent(answer, event);
       const snapshot = answer;
       setLines(current => current.map(line => (line.id === snapshot.id ? snapshot : line)));

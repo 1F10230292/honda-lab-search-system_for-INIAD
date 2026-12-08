@@ -4,6 +4,9 @@ export const NETWORK_ERROR = 'サーバーにつながりませんでした。�
 
 type ErrorEvent = {type: 'error'; message: string};
 
+/** キーの使い方。keyless は「キーなしで使う」を選んだとき（サーバーに保存したキーも使わせない）。 */
+export type KeyChoice = {apiKey: string; keyless: boolean};
+
 /**
  * JSON を送り、SSE で届いたイベントを順に onEvent へ渡す。キーは、この通信のヘッダーにだけ載せる。
  * types は、受け取るイベントの種類。つながらない・断られたときは、error のイベントを 1 つ渡して終わる。
@@ -12,11 +15,12 @@ export async function postSse<TEvent>(
   url: string,
   types: readonly string[],
   body: unknown,
-  apiKey: string,
+  key: KeyChoice,
   onEvent: (event: TEvent | ErrorEvent) => void,
 ): Promise<void> {
   const headers: Record<string, string> = {'Content-Type': 'application/json'};
-  if (apiKey) headers['X-Api-Key'] = apiKey;
+  if (key.apiKey) headers['X-Api-Key'] = key.apiKey;
+  if (key.keyless) headers['X-Keyless'] = '1';
   let response: Response;
   try {
     response = await fetch(url, {method: 'POST', headers, body: JSON.stringify(body)});

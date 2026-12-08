@@ -1,6 +1,6 @@
 """サーバーの組み立て。起動: uvicorn app.main:app --port 8600"""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from concurrent.futures import Executor
 from contextlib import asynccontextmanager
 
@@ -8,11 +8,13 @@ from fastapi import FastAPI
 
 from app.agents.engine import PydanticAiEngine
 from app.api import paper_chat, papers, student
+from app.api.security import SavedKeyPolicy
 from app.api.static_files import mount_frontend
-from app.config import DataPaths, default_paths
+from app.config import DataPaths, default_paths, shared_mode
 from app.repositories.database import Database
 from app.repositories.embedding_client import embed_texts
 from app.repositories.paper_files import PaperFiles
+from app.repositories.saved_key import load_saved_key
 from app.repositories.settings_repository import SettingsRepository
 from app.repositories.thesis_repository import ThesisRepository
 from app.repositories.turn_log import TurnLog
@@ -31,6 +33,8 @@ def create_app(
     engine: AnswerEngine | None = None,
     embedder: Embedder | None = None,
     render_executor: Executor | None = None,
+    saved_key: Callable[[], str] = load_saved_key,
+    shared: bool | None = None,
 ) -> FastAPI:
     """engine と embedder は、テストで本物の AI を呼ばないものに差し替えるための引数。"""
     paths = paths or default_paths()
@@ -54,6 +58,9 @@ def create_app(
     settings = SettingsRepository(database)
     registry = PaperRegistry(PaperFiles(paths.papers), theses, settings)
     app.state.papers = registry
+    app.state.saved_key_policy = SavedKeyPolicy(
+        shared=shared_mode() if shared is None else shared, load=saved_key
+    )
     app.state.page_renderer = renderer
     app.state.ask_context = ask_context = AskContext(
         theses=theses,

@@ -49,6 +49,11 @@ class DataPaths:
         return self.root / "logs"
 
 
+def shared_mode() -> bool:
+    """共有モード（ほかの PC からも開ける起動）か。起動ファイルが THESIS_SHARED=1 を付ける。"""
+    return os.environ.get("THESIS_SHARED") == "1"
+
+
 def default_paths() -> DataPaths:
     root = os.environ.get("THESIS_DATA_DIR")
     return DataPaths(Path(root) if root else Path(__file__).resolve().parent.parent / "data")
