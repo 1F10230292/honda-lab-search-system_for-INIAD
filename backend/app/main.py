@@ -7,7 +7,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.agents.engine import PydanticAiEngine
-from app.api import admin_auth, admin_data, admin_settings, paper_chat, papers, student
+from app.api import (
+    admin_auth,
+    admin_data,
+    admin_intake,
+    admin_settings,
+    paper_chat,
+    papers,
+    student,
+)
 from app.api.security import SavedKeyPolicy
 from app.api.static_files import mount_frontend
 from app.config import DataPaths, default_paths, shared_mode
@@ -23,7 +31,9 @@ from app.services.admin_auth import AdminAuth
 from app.services.admin_theses import AdminTheses
 from app.services.answer_engine import AnswerEngine
 from app.services.ask_context import AskContext
+from app.services.intake_service import IntakeService
 from app.services.page_renderer import PageRenderer
+from app.services.paper_batch import PaperBatchService
 from app.services.paper_chat_service import PaperChatContext
 from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry
@@ -76,10 +86,13 @@ def create_app(
     app.state.paper_chat = PaperChatContext(ask_context, registry, PaperReader(renderer))
     app.state.admin_auth = AdminAuth(settings)
     app.state.admin_theses = AdminTheses(theses, registry)
+    app.state.intake = IntakeService(theses, registry)
+    app.state.paper_batch = PaperBatchService(theses, registry)
     app.include_router(student.router)
     app.include_router(admin_auth.router)
     app.include_router(admin_settings.router)
     app.include_router(admin_data.router)
+    app.include_router(admin_intake.router)
     app.include_router(paper_chat.router)
     app.include_router(papers.router)
     mount_frontend(app)

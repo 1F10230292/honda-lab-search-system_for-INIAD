@@ -91,7 +91,7 @@ async def save_paper(thesis_id: str, request: Request, service: Service) -> Pape
     thesis = service.theses.get(thesis_id)
     if thesis is None:
         raise HTTPException(status_code=404, detail=NOT_FOUND)
-    data = await _read_limited(request, MAX_PDF_BYTES)
+    data = await read_limited(request, MAX_PDF_BYTES)
     try:
         return PaperSaved(pages=service.papers.save(thesis, data))
     except PaperError as error:
@@ -114,7 +114,7 @@ def _found(thesis: AdminThesis | None) -> AdminThesis:
     return thesis
 
 
-async def _read_limited(request: Request, limit: int) -> bytes:
+async def read_limited(request: Request, limit: int) -> bytes:
     """本文を、上限を超えたところで打ち切りながら読む（大きすぎるファイルを、ため込まないため）。"""
     chunks: list[bytes] = []
     total = 0
