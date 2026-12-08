@@ -1,12 +1,11 @@
 """管理画面の「データ」の処理：件数、一覧、編集、検索から外す、削除、CSV での保存。"""
 
-import csv
-import io
 from dataclasses import dataclass
 
 from app.repositories.thesis_repository import ThesisRepository
 from app.schemas.admin_data import AdminPaper, AdminThesis, DeleteResult, Overview, ThesisEdit
 from app.schemas.thesis import ThesisRecord, ThesisStatus
+from app.services.csv_text import to_csv
 from app.services.paper_registry import PaperRegistry
 from app.services.pdf_check import PaperError, check_pdf
 
@@ -80,14 +79,11 @@ class AdminTheses:
         return DeleteResult(deleted=self.theses.delete(thesis_ids), files_left=files_left)
 
     def export_csv(self) -> str:
-        output = io.StringIO()
-        writer = csv.writer(output, lineterminator="\r\n")
-        writer.writerow(EXPORT_COLUMNS)
-        for thesis in self.theses.list_by_status(ThesisStatus.APPROVED):
-            row = thesis.model_dump()
-            writer.writerow([_cell(row[name]) for name in EXPORT_COLUMNS])
-        # Excel が文字化けしないよう、先頭に目印（BOM）を付ける
-        return "﻿" + output.getvalue()
+        approved = self.theses.list_by_status(ThesisStatus.APPROVED)
+        rows = [thesis.model_dump() for thesis in approved]
+        for row in rows:
+            row["restricted"] = "はい" if row["restricted"] else ""
+        return to_csv(EXPORT_COLUMNS, rows)
 
     def _view(self, thesis: ThesisRecord, count_pages: bool = False) -> AdminThesis:
         values = thesis.model_dump(exclude={"student_id", "csv_no", "review_note", "created_at"})
@@ -109,9 +105,3 @@ class AdminTheses:
             needs_reupload=not self.papers.is_bound(thesis),
             pages=pages,
         )
-
-
-def _cell(value: object) -> str:
-    """表計算ソフトが式として実行しないよう、式に見える値の先頭に ' を付ける。"""
-    text = "はい" if value is True else "" if value is False else str(value)
-    return "'" + text if text.startswith(("=", "+", "-", "@")) else text

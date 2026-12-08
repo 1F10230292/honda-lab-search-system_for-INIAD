@@ -126,6 +126,24 @@
   overflow-wrap: anywhere;
 }
 
+.usage__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: 640px;
+  margin-bottom: var(--space-3);
+}
+
+.usage__label .field {
+  flex: 1 1 280px;
+}
+
+.usage__questions {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
 .build__heading {
   margin-top: var(--space-8);
 }
