@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from app.agents.engine import PydanticAiEngine
 from app.api import student
+from app.api.static_files import mount_frontend
 from app.config import DataPaths, default_paths
 from app.repositories.database import Database
 from app.repositories.embedding_client import embed_texts
@@ -34,6 +35,7 @@ def create_app(
         embedder=embedder or embed_texts,
     )
     app.include_router(student.router)
+    mount_frontend(app)
     return app
 
 

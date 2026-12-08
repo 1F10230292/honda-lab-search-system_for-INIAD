@@ -1,0 +1,51 @@
+/* 見た目の決まり（N-24、N-25）を 1 か所で決める。色は紺とグレーだけ。影・グラデーションは使わない。 */
+:root {
+  --navy: #1f3a5f;
+  --navy-dark: #16294a;
+  --navy-pale: #e8edf4;
+  --grey-900: #1f2328;
+  --grey-700: #4a5058;
+  --grey-500: #7b828b;
+  --grey-300: #c9ced6;
+  --grey-100: #f3f4f6;
+  --white: #ffffff;
+  --radius: 4px;
+  --font: 'Noto Sans JP', sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --content-width: 760px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--grey-900);
+  background: var(--grey-100);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

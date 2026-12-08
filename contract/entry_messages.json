@@ -1,0 +1,108 @@
+{
+  "form": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "form-contract-0001",
+        "catalogId": "https://thesis-search.local/catalogs/entry/v1",
+        "components": [
+          {
+            "id": "root",
+            "component": "SearchForm",
+            "label": "どのようなことを検索したいか",
+            "value": {
+              "@path": "/query"
+            },
+            "submitLabel": "検索する",
+            "disabled": {
+              "@path": "/used"
+            },
+            "onSubmit": {
+              "event": {
+                "name": "submit_search",
+                "context": {
+                  "query": {
+                    "@path": "/query"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "query": "",
+          "used": false
+        }
+      }
+    }
+  ],
+  "fields": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fields-contract-0001",
+        "catalogId": "https://thesis-search.local/catalogs/entry/v1",
+        "components": [
+          {
+            "id": "root",
+            "component": "FieldButtons",
+            "options": [
+              {
+                "label": "農業",
+                "count": 2,
+                "onSelect": {
+                  "event": {
+                    "name": "select_field",
+                    "context": {
+                      "field": "農業"
+                    }
+                  }
+                }
+              },
+              {
+                "label": "医療",
+                "count": 4,
+                "onSelect": {
+                  "event": {
+                    "name": "select_field",
+                    "context": {
+                      "field": "医療"
+                    }
+                  }
+                }
+              }
+            ],
+            "disabled": {
+              "@path": "/used"
+            },
+            "selected": {
+              "@path": "/selected"
+            }
+          }
+        ],
+        "dataModel": {
+          "used": false,
+          "selected": ""
+        }
+      }
+    }
+  ],
+  "fields_used": [
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "fields-contract-0001",
+        "path": "/used",
+        "value": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "fields-contract-0001",
+        "path": "/selected",
+        "value": "医療"
+      }
+    }
+  ]
+}
