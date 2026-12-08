@@ -16,7 +16,7 @@ KEY = {"X-Api-Key": "test-key-not-real"}
 def picks(ids):
     return {
         "kind": "cards",
-        "picks": [{"thesis_id": i, "headline": f"{i} の見出し", "tags": ["画像"]} for i in ids],
+        "thesis_ids": list(ids),
     }
 
 
@@ -79,7 +79,7 @@ def test_five_or_fewer_hits_show_cards_without_buttons(tmp_path):
     assert events[3][1]["question"] == "画像認識" and events[3][1]["source"] == "あなたの質問"
     cards = events[3][1]["cards"]
     assert [card["thesis"]["id"] for card in cards] == ["T001", "T002", "T003"]
-    assert cards[0]["headline"] == "T001 の見出し" and cards[0]["tags"] == ["画像"]
+    assert set(cards[0]) == {"thesis", "has_paper"}  # 見出しとタグは作らない
 
 
 def test_six_or_more_hits_show_field_buttons_then_cards(tmp_path):
@@ -165,12 +165,12 @@ def test_invented_thesis_ids_are_dropped(tmp_path):
     assert [card["thesis"]["id"] for card in events[3][1]["cards"]] == ["T001"]
 
 
-def test_without_key_uses_keyword_search_and_summary_as_headline(tmp_path):
+def test_without_key_uses_keyword_search(tmp_path):
     client, _ = make_client(tmp_path, scripted_engine(picks([])), count=7)
     events, _ = ask(client, submit(), headers={})
     assert kinds(events) == ["a2ui", "status", "text", "cards", "a2ui", "done"]
     card = events[3][1]["cards"][0]
-    assert card["headline"] == card["thesis"]["summary"] and card["tags"] == []
+    assert set(card) == {"thesis", "has_paper"}
     assert events[5][1]["detail"]["retriever"] == "keyword"
 
 

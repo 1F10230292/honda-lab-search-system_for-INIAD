@@ -5,20 +5,15 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-class Pick(BaseModel):
-    """カードにする卒論 1 件。"""
-
-    thesis_id: str
-    headline: str = Field(description="質問の言葉を使い、その卒論が何をしたかを 1 行で書く")
-    tags: list[str] = Field(default_factory=list, description="質問と卒論の近い点。2〜3 個")
-
-
 class AgentAnswer(BaseModel):
     kind: Literal["cards", "text"] = Field(
         description="卒論を紹介するなら cards。該当なし・聞き返し・説明や比較なら text"
     )
     text: str = ""
-    picks: list[Pick] = Field(default_factory=list)
+    # 返させるのは番号だけ（書かせる量を減らして、速くするため）
+    thesis_ids: list[str] = Field(
+        default_factory=list, description="カードにする卒論の番号。関係の強い順"
+    )
 
 
 class FieldGroup(BaseModel):

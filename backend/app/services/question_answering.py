@@ -15,7 +15,7 @@ from app.schemas.ask import (
 )
 from app.schemas.log import EntryLog
 from app.services.ask_context import AskContext
-from app.services.cards import cards_from_picks, cards_without_ai
+from app.services.cards import cards_from_ids, cards_without_ai
 from app.services.field_groups import clean_grouping
 from app.services.turn_trace import TurnTrace
 
@@ -49,7 +49,7 @@ async def answer_question(
         trace.answered_with_text = True
         yield TextEvent(text=result.answer.text.strip() or NOT_FOUND)
         return
-    cards = cards_from_picks(result.answer.picks, result.seen, ctx.has_paper)
+    cards = cards_from_ids(result.answer.thesis_ids, result.seen, ctx.has_paper)
     if len(cards) >= FIELD_BUTTON_THRESHOLD:
         yield StatusEvent(text="分野に分けています")
         fields = await _split_into_fields(ctx, trace, api_key, cards)

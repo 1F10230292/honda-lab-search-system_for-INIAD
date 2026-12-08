@@ -42,7 +42,7 @@
   border-bottom: 1px solid var(--grey-300);
 }
 
-.result__headline {
+.result__title {
   margin: 0;
   font-size: 1.125rem;
   line-height: 1.5;
@@ -53,35 +53,6 @@
   margin: 0;
   font-size: 0.8125rem;
   color: var(--grey-700);
-}
-
-.result__tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.result__tags-label {
-  font-size: 0.75rem;
-  color: var(--grey-500);
-}
-
-.result__tags ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.result__tags li {
-  padding: 0 var(--space-2);
-  border-radius: var(--radius);
-  background: var(--navy-pale);
-  font-size: 0.8125rem;
-  color: var(--navy);
 }
 
 /* 要点は 2 行まで。続きは「…」で切る */

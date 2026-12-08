@@ -28,8 +28,6 @@ class AskRequest(BaseModel):
 
 class ThesisCard(BaseModel):
     thesis: PublicThesis
-    headline: str
-    tags: list[str]
     has_paper: bool
 
 

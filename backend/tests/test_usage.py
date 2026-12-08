@@ -30,7 +30,7 @@ def turn(turn_id: str, **changes) -> TurnRecord:
 
 @pytest.fixture
 def setup(tmp_path):
-    engine = scripted_engine({"kind": "cards", "picks": []})
+    engine = scripted_engine({"kind": "cards", "thesis_ids": []})
     app = create_app(DataPaths(tmp_path), engine, fake_embedder, saved_key=lambda: "", shared=True)
     log = app.state.ask_context.turn_log
     search = SearchLog(query="量子", results=[RankedResult(thesis_id="T001", rank=1, score=0.5)])

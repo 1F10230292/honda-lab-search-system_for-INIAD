@@ -32,7 +32,7 @@ def pdf_with(text: str) -> bytes:
 
 @pytest.fixture
 def setup(tmp_path):
-    engine = scripted_engine({"kind": "cards", "picks": []})
+    engine = scripted_engine({"kind": "cards", "thesis_ids": []})
     app = create_app(DataPaths(tmp_path), engine, fake_embedder, saved_key=lambda: "", shared=True)
     client = TestClient(app, client=("127.0.0.1", 50000))
     assert client.post("/api/admin/setup", json=ACCOUNT).status_code == 200

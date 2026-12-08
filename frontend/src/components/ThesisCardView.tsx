@@ -14,21 +14,8 @@ export function ThesisCardView({card, onPaperAction, canChat}: ThesisCardViewPro
   const {thesis} = card;
   return (
     <li className="result">
-      <h3 className="result__headline">{card.headline}</h3>
-      <p className="result__meta">論文：{thesis.title}</p>
-      {card.tags.length > 0 && (
-        <div className="result__tags">
-          <span className="result__tags-label">近い点</span>
-          <ul aria-label="近い点">
-            {card.tags.map(tag => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {thesis.summary !== null && thesis.summary !== card.headline && (
-        <p className="result__summary">{thesis.summary}</p>
-      )}
+      <h3 className="result__title">{thesis.title}</h3>
+      {thesis.summary !== null && <p className="result__summary">{thesis.summary}</p>}
       {thesis.project !== null && <p className="result__meta">関連プロジェクト：{thesis.project}</p>}
       {thesis.url_note !== '' && <p className="result__meta">{thesis.url_note}</p>}
       <div className="result__actions">

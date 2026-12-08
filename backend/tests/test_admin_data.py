@@ -13,7 +13,7 @@ ACCOUNT = {"admin_id": "teacher", "password": "test-password-1"}
 
 @pytest.fixture
 def setup(tmp_path):
-    engine = scripted_engine({"kind": "cards", "picks": []})
+    engine = scripted_engine({"kind": "cards", "thesis_ids": []})
     app = create_app(DataPaths(tmp_path), engine, fake_embedder, saved_key=lambda: "", shared=True)
     theses = app.state.ask_context.theses
     first = theses.insert(make_fields("=公開の卒論"), ThesisStatus.APPROVED)

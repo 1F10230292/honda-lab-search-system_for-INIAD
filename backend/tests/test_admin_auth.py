@@ -8,7 +8,7 @@ ACCOUNT = {"admin_id": "teacher", "password": "test-password-1"}
 
 
 def make_app(tmp_path):
-    engine = scripted_engine({"kind": "cards", "picks": []})
+    engine = scripted_engine({"kind": "cards", "thesis_ids": []})
     return create_app(DataPaths(tmp_path), engine, fake_embedder, saved_key=lambda: "", shared=True)
 
 

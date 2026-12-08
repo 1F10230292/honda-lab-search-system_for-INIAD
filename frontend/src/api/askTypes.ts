@@ -13,8 +13,6 @@ export type PublicThesis = {
 
 export type ThesisCard = {
   thesis: PublicThesis;
-  headline: string;
-  tags: string[];
   has_paper: boolean;
 };
 

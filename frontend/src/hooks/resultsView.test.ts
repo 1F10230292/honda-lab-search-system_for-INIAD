@@ -13,8 +13,6 @@ const card = {
     folder_url: null,
     url_note: '',
   },
-  headline: 'h',
-  tags: [],
   has_paper: false,
 };
 

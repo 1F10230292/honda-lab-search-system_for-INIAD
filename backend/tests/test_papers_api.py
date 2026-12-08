@@ -21,7 +21,7 @@ def make_pdf(pages=3) -> bytes:
 
 @pytest.fixture
 def setup(tmp_path):
-    engine = scripted_engine({"kind": "cards", "picks": []})
+    engine = scripted_engine({"kind": "cards", "thesis_ids": []})
     app = create_app(DataPaths(tmp_path), engine, fake_embedder, ThreadPoolExecutor(1))
     theses = app.state.ask_context.theses
     open_thesis = theses.insert(make_fields("公開の卒論"), ThesisStatus.APPROVED)
