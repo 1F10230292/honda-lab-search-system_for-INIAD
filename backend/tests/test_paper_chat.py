@@ -15,6 +15,7 @@ from app.services.figure_image import render_figure
 from app.services.figure_matching import match
 from app.services.paper_chat_text import tidy
 from app.services.paper_content import extract_content
+from app.services.quote_locator import locate_quotes
 from tests.factories import FAKE_STUDENT_ID, make_fields
 from tests.fake_ai import fake_embedder
 
@@ -67,8 +68,22 @@ def test_matching_is_one_to_one_over_the_whole_paper():
     assert match(captions, rows, heights) == {0: 0, 1: 1}
 
 
+def test_quote_is_found_on_the_page_where_it_fully_matches(tmp_path):
+    path = tmp_path / "paper.pdf"
+    path.write_bytes(make_paper())
+    # 先頭が同じ文が 1 ページ目にもあるが、全部が合うのは 2 ページ目。AI の言うページが違っても見つける
+    found = locate_quotes(str(path), [(0, "Conclusion  TEXT."), (1, "nowhere in this paper")])
+    assert found[0] is not None and found[0][0] == 1 and found[1] is None
+
+
 def test_tidy_removes_markdown_and_math_marks():
     assert tidy("## 結論\n**精度**は $x$ で \\(y\\) です。") == "結論\n精度は x で y です。"
+
+
+ANSWER = (
+    "**全体の構成**は図のとおりです [[p.2:mentions Fig. 1, Fig. 2]]。\n[[図1]]\n[[図77]]"
+    "\n[[p.1:this sentence is not in the paper]]"
+)
 
 
 def chat_engine(seen: list[str]) -> PydanticAiEngine:
@@ -77,9 +92,7 @@ def chat_engine(seen: list[str]) -> PydanticAiEngine:
         if not any(isinstance(part, ToolReturnPart) for m in messages for part in m.parts):
             call = ToolCallPart("view_figures", {"labels": ["図1", "図77"], "pages": [2]})
             return ModelResponse(parts=[call])
-        return ModelResponse(
-            parts=[TextPart("**全体の構成**は図のとおりです (p.1)。\n[[図1]]\n[[図77]]")]
-        )
+        return ModelResponse(parts=[TextPart(ANSWER)])
 
     return PydanticAiEngine(lambda api_key, model_name: FunctionModel(respond))
 
@@ -115,6 +128,15 @@ def test_ai_sees_figures_and_answer_carries_marks(setup):
     assert "**" not in answer["text"]
     # 一覧に無い図（図77）の印は、画像に結び付けない
     assert answer["marks"] == {"[[図1]]": {"kind": "figure", "number": 0}}
+    # 根拠の文の印は (p.N) に直り、写した文は画面に出ない。場所は、ページに対する割合で届く
+    assert "(p.1)。" in answer["text"] and "mentions" not in answer["text"]
+    quote, figure = answer["highlights"]
+    # AI がページを間違えても、本当にあるページ（1 ページ目）で見つける。無い文は捨てる
+    assert (quote["kind"], quote["label"], quote["page"]) == ("quote", "p.1", 1)
+    assert (figure["kind"], figure["label"], figure["page"]) == ("figure", "図1", 1)
+    assert len(figure["boxes"]) == 2  # 画像と、その見出し
+    for box in quote["boxes"] + figure["boxes"]:
+        assert 0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1
     assert client.get(f"/api/papers/{thesis.id}/figures/0").headers["content-type"] == "image/png"
     assert client.get(f"/api/papers/{thesis.id}/figures/9").status_code == 404
     # AI には論文の本文が渡る。学籍番号は渡らず、記録にも残らない。記録に回答の文は残さない

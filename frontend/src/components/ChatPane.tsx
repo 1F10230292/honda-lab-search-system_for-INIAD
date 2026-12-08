@@ -15,7 +15,7 @@ type ChatPaneProps = {
 
 const GREETING = 'どのようなことを検索したいですか？';
 
-/** 画面の左側。AI とのやり取りと、いちばん下の入力欄。 */
+/** 画面の右側。AI とのやり取りと、いちばん下の入力欄。 */
 export function ChatPane({items, busy, examples, onSend, onRate}: ChatPaneProps) {
   const bottom = useRef<HTMLDivElement>(null);
   useEffect(() => {

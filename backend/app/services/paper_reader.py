@@ -6,6 +6,7 @@ from app.repositories.paper_files import FileStamp
 from app.services.figure_image import render_figure
 from app.services.page_renderer import Image, PageRenderer
 from app.services.paper_content import PaperContent, extract_content
+from app.services.quote_locator import Found, locate_quotes
 
 MAX_REMEMBERED = 30
 
@@ -25,6 +26,12 @@ class PaperReader:
             self._contents.pop(next(iter(self._contents)))
         self._contents[thesis_id] = (stamp, content)
         return content
+
+    async def locate(self, path: Path, wanted: list[tuple[int, str]]) -> list[Found | None]:
+        """AI が写した根拠の文の場所を探す。"""
+        if not wanted:
+            return []
+        return await self._renderer.run(locate_quotes, str(path), wanted)
 
     async def figure_image(
         self, thesis_id: str, path: Path, stamp: FileStamp, content: PaperContent, index: int

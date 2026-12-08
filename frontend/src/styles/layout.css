@@ -1,4 +1,4 @@
-/* 画面全体の並び。広い画面では左に会話・右に論文の一覧、狭い画面では縦 1 列。 */
+/* 画面全体の並び。広い画面では左に論文の一覧・右に会話、狭い画面では縦 1 列。 */
 .page {
   display: flex;
   flex-direction: column;
@@ -31,15 +31,16 @@
 .page__body {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(320px, 34%) 1fr;
+  grid-template-columns: 1fr minmax(320px, 34%);
   min-height: 0;
 }
 
 .chat {
   display: flex;
   flex-direction: column;
+  order: 2;
   min-height: 0;
-  border-right: 1px solid var(--grey-300);
+  border-left: 1px solid var(--grey-300);
   background: var(--grey-100);
 }
 
@@ -60,6 +61,7 @@
 }
 
 .results {
+  order: 1;
   min-width: 0;
   padding: var(--space-6) var(--space-8);
   overflow-y: auto;

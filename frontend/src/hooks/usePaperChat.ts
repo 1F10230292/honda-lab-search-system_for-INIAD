@@ -1,12 +1,20 @@
 import {useState} from 'react';
 import {paperChat} from '../api/paperChatApi';
 import type {KeyChoice} from '../api/postSse';
-import type {ChatLine, Mark, PaperChatEvent} from '../api/paperChatTypes';
+import type {ChatLine, Highlight, Mark, PaperChatEvent} from '../api/paperChatTypes';
 import {newId} from './conversationTypes';
 
 export type PaperChatLine =
   | {id: string; role: 'user'; text: string}
-  | {id: string; role: 'assistant'; text: string; marks: Record<string, Mark>; status: string; error: string};
+  | {
+      id: string;
+      role: 'assistant';
+      text: string;
+      marks: Record<string, Mark>;
+      highlights: Highlight[];
+      status: string;
+      error: string;
+    };
 
 type AssistantLine = Extract<PaperChatLine, {role: 'assistant'}>;
 
@@ -18,7 +26,7 @@ function applyEvent(line: AssistantLine, event: PaperChatEvent): AssistantLine {
     case 'status':
       return {...line, status: event.text};
     case 'answer':
-      return {...line, status: '', text: event.text, marks: event.marks};
+      return {...line, status: '', text: event.text, marks: event.marks, highlights: event.highlights};
     case 'error':
       return {...line, status: '', error: event.message};
     case 'done':
@@ -40,7 +48,15 @@ export function usePaperChat(thesisId: string, conversationId: string, key: KeyC
 
   const send = async (question: string) => {
     setBusy(true);
-    let answer: AssistantLine = {id: newId(), role: 'assistant', text: '', marks: {}, status: '', error: ''};
+    let answer: AssistantLine = {
+      id: newId(),
+      role: 'assistant',
+      text: '',
+      marks: {},
+      highlights: [],
+      status: '',
+      error: '',
+    };
     const history = toHistory(lines);
     setLines(current => [...current, {id: newId(), role: 'user', text: question}, answer]);
     const request = {conversation_id: conversationId, thesis_id: thesisId, question, history};

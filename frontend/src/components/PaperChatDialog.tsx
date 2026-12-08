@@ -1,10 +1,11 @@
 import {X} from 'lucide-react';
-import {useEffect, useRef} from 'react';
-import {markImageUrl} from '../api/paperChatApi';
+import {useEffect, useRef, useState} from 'react';
 import type {KeyChoice} from '../api/postSse';
-import {splitAnswer} from '../hooks/answerParts';
-import {usePaperChat, type PaperChatLine} from '../hooks/usePaperChat';
+import {currentFocus, type Picked} from '../hooks/paperFocus';
+import {usePaperChat} from '../hooks/usePaperChat';
 import {Composer} from './Composer';
+import {PaperChatLineView} from './PaperChatLineView';
+import {PaperPages} from './PaperPages';
 import {Button} from './ui/Button';
 import {Dialog} from './ui/Dialog';
 
@@ -16,64 +17,54 @@ type PaperChatDialogProps = {
   onClose: () => void;
 };
 
-/** 1 つの論文について、AI と話す窓。AI は論文の本文を読んで答え、必要なら図・表の画像を出す。 */
+/**
+ * 1 つの論文について、AI と話す窓。左に論文、右に会話。
+ * AI が根拠にした文・図・表は、左の論文の上にマーカーで示す。
+ */
 export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onClose}: PaperChatDialogProps) {
   const chat = usePaperChat(thesisId, conversationId, keyChoice);
+  const [picked, setPicked] = useState<Picked | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   useEffect(() => {
     bottom.current?.scrollIntoView({block: 'nearest'});
   }, [chat.lines]);
 
+  const send = (question: string) => {
+    // 新しい回答が来たら、その回答の場所を見せる
+    setPicked(null);
+    chat.send(question);
+  };
+
   return (
-    <Dialog title={`この論文について質問する：${title}`} className="dialog--wide paper-chat" onClose={onClose}>
-      <Button className="viewer__close" onClick={onClose}>
+    <Dialog title={`この論文について質問する：${title}`} className="paper-talk" onClose={onClose}>
+      <Button className="paper-talk__close" onClick={onClose}>
         <X size={16} aria-hidden /> 閉じる
       </Button>
-      <div className="paper-chat__log" aria-live="polite">
-        {chat.lines.length === 0 && (
-          <p className="paper-chat__hint">
-            AI が論文の本文を読んで答えます。手法、結果、図や表の意味などを聞いてみてください。
-          </p>
-        )}
-        {chat.lines.map(line => (
-          <ChatLineView key={line.id} line={line} thesisId={thesisId} />
-        ))}
-        <div ref={bottom} />
+      <div className="paper-talk__body">
+        <section className="paper-talk__paper" aria-label="論文">
+          <PaperPages thesisId={thesisId} focus={currentFocus(chat.lines, picked)} />
+        </section>
+        <section className="paper-talk__chat" aria-label="会話">
+          <div className="paper-chat__log" aria-live="polite">
+            {chat.lines.length === 0 && (
+              <p className="paper-chat__hint">
+                AI が論文の本文を読んで答えます。手法、結果、図や表の意味などを聞いてみてください。
+                答えの根拠になった場所は、左の論文に印が付きます。
+              </p>
+            )}
+            {chat.lines.map(line => (
+              <PaperChatLineView
+                key={line.id}
+                line={line}
+                thesisId={thesisId}
+                onShow={index => setPicked(old => ({lineId: line.id, index, tick: (old?.tick ?? 0) + 1}))}
+              />
+            ))}
+            <div ref={bottom} />
+          </div>
+          <Composer disabled={chat.busy} placeholder="この論文について質問する…" onSend={send} />
+        </section>
       </div>
-      <Composer disabled={chat.busy} placeholder="この論文について質問する…" onSend={chat.send} />
     </Dialog>
-  );
-}
-
-function ChatLineView({line, thesisId}: {line: PaperChatLine; thesisId: string}) {
-  if (line.role === 'user') return <p className="message message--user">{line.text}</p>;
-  return (
-    <div className="message message--assistant">
-      {splitAnswer(line.text, line.marks).map((part, index) =>
-        part.kind === 'text' ? (
-          <p key={index} className="message__text">
-            {part.text}
-          </p>
-        ) : (
-          <img
-            key={index}
-            className="paper-chat__figure"
-            src={markImageUrl(thesisId, part.mark)}
-            alt={`論文の ${part.label}`}
-            loading="lazy"
-          />
-        ),
-      )}
-      {line.status !== '' && (
-        <p className="message__status" role="status">
-          {line.status}…
-        </p>
-      )}
-      {line.error !== '' && (
-        <p className="message__error" role="alert">
-          {line.error}
-        </p>
-      )}
-    </div>
   );
 }

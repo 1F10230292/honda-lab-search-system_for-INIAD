@@ -1,16 +1,100 @@
-/* 「この論文について質問する」の窓 */
-.paper-chat[open] {
+/* 「この論文について質問する」の窓。左に論文、右に会話 */
+.paper-talk {
+  width: min(1500px, calc(100vw - 16px));
+  max-width: none;
+  padding: var(--space-4);
+}
+
+.paper-talk[open] {
   display: flex;
   flex-direction: column;
   height: calc(100dvh - 16px);
+  max-height: none;
 }
 
-.paper-chat .viewer__close {
-  align-self: flex-end;
-}
-
-.paper-chat .dialog__title {
+.paper-talk .dialog__title {
+  margin: 0;
+  padding-right: 96px;
   font-size: 1rem;
+}
+
+.paper-talk__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-4);
+}
+
+.paper-talk__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 36%);
+  gap: var(--space-4);
+  min-height: 0;
+  margin-top: var(--space-4);
+}
+
+.paper-talk__paper {
+  min-height: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background: var(--grey-100);
+  overflow-y: auto;
+}
+
+.paper-talk__chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.paper-pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.paper-pages__page {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--grey-300);
+  background: var(--white);
+}
+
+.paper-pages__page--marked {
+  outline: 3px solid var(--navy);
+  outline-offset: -3px;
+}
+
+.paper-pages__page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.paper-pages__number {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-1);
+  font-size: 0.75rem;
+  color: var(--grey-500);
+}
+
+/* マーカー。根拠の文は紺で薄く塗り、図・表は紺の線で囲む */
+.paper-marker {
+  position: absolute;
+  pointer-events: none;
+}
+
+.paper-marker--quote {
+  background: rgb(31 58 95 / 22%);
+  mix-blend-mode: multiply;
+}
+
+.paper-marker--figure {
+  border: 3px solid var(--navy);
+  border-radius: var(--radius);
 }
 
 .paper-chat__log {
@@ -19,8 +103,6 @@
   flex-direction: column;
   gap: var(--space-4);
   min-height: 0;
-  clear: both;
-  margin: var(--space-3) 0;
   padding: var(--space-4);
   border: 1px solid var(--grey-300);
   border-radius: var(--radius);
@@ -39,4 +121,23 @@
   height: auto;
   border: 1px solid var(--grey-300);
   background: var(--white);
+}
+
+.paper-chat__places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.paper-chat__places-label {
+  font-size: 0.8125rem;
+  color: var(--grey-700);
+}
+
+@media (max-width: 800px) {
+  .paper-talk__body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 45% 1fr;
+  }
 }

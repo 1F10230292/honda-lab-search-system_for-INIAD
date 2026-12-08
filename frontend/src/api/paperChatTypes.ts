@@ -18,8 +18,19 @@ export type Mark = {
   number: number;
 };
 
+/**
+ * 論文の上に引くマーカー。boxes は、ページに対する割合（左, 上, 右, 下）。
+ * quote は根拠の文、figure は図・表。page は場所が分からないもので、ページごと目立たせる。
+ */
+export type Highlight = {
+  kind: 'quote' | 'figure' | 'page';
+  label: string;
+  page: number;
+  boxes: [number, number, number, number][];
+};
+
 export type PaperChatEvent =
   | {type: 'status'; text: string}
-  | {type: 'answer'; text: string; marks: Record<string, Mark>}
+  | {type: 'answer'; text: string; marks: Record<string, Mark>; highlights: Highlight[]}
   | {type: 'error'; message: string}
   | {type: 'done'; turn_id: string};

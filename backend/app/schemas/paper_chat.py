@@ -29,10 +29,23 @@ class Mark(BaseModel):
     number: int
 
 
+class Highlight(BaseModel):
+    """論文の上に引くマーカー。boxes は、ページに対する割合（左, 上, 右, 下）。
+
+    quote は根拠の文、figure は図・表。page は場所が分からないもので、ページごと目立たせる。
+    """
+
+    kind: Literal["quote", "figure", "page"]
+    label: str
+    page: int  # 1 から
+    boxes: list[tuple[float, float, float, float]]
+
+
 class PaperAnswerEvent(BaseModel):
     type: Literal["answer"] = "answer"
     text: str
     marks: dict[str, Mark]
+    highlights: list[Highlight] = Field(default_factory=list)
 
 
 PaperChatEvent = StatusEvent | PaperAnswerEvent | ErrorEvent | DoneEvent

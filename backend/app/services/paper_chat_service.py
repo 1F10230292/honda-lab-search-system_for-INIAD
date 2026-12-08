@@ -21,6 +21,7 @@ from app.services.answer_engine import PaperChatJob
 from app.services.ask_context import SYSTEM_VERSION, AskContext
 from app.services.ask_service import FAILED, TIMED_OUT
 from app.services.figure_viewer import FigureViewer
+from app.services.highlights import build_highlights, quotes_in, strip_quotes
 from app.services.paper_chat_text import paper_material, resolve_marks, tidy
 from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry
@@ -102,6 +103,10 @@ async def _answer(
     finally:
         task.cancel()
         record.viewed = viewer.viewed
-    answer = tidy(text)
+    raw = tidy(text)
+    marks = resolve_marks(raw, content)
+    located = await ctx.reader.locate(path, quotes_in(raw))
+    answer = strip_quotes(raw, located)
     record.answer_chars = len(answer)
-    yield PaperAnswerEvent(text=answer, marks=resolve_marks(answer, content))
+    highlights = build_highlights(raw, marks, located, content)
+    yield PaperAnswerEvent(text=answer, marks=marks, highlights=highlights)

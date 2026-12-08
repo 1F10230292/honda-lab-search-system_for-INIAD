@@ -28,6 +28,8 @@ class Figure:
 @dataclass(frozen=True)
 class PaperContent:
     pages: tuple[str, ...]
+    # ページの大きさ（幅, 高さ）。マーカーの場所を、ページに対する割合にするために使う
+    sizes: tuple[tuple[float, float], ...]
     figures: tuple[Figure, ...]
     # 本文に出てくるのに、見出しを見つけられなかった図・表 {名前: 出てくるページ（0 から）}
     missing: dict[str, list[int]]
@@ -46,6 +48,7 @@ class _Caption:
 class _Scan:
     pages: list[str] = field(default_factory=list)
     heights: list[float] = field(default_factory=list)
+    sizes: list[tuple[float, float]] = field(default_factory=list)
     captions: list[_Caption] = field(default_factory=list)
     rows: list[Placed] = field(default_factory=list)
     mentioned: dict[str, list[int]] = field(default_factory=dict)
@@ -80,7 +83,9 @@ def extract_content(path: str) -> PaperContent:
             )
         )
     missing = {name: sorted(set(at)) for name, at in scan.mentioned.items() if name not in seen}
-    return PaperContent(tuple(scan.pages), tuple(figures), missing, scan.truncated)
+    return PaperContent(
+        tuple(scan.pages), tuple(scan.sizes), tuple(figures), missing, scan.truncated
+    )
 
 
 def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
@@ -91,6 +96,7 @@ def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
     scan.chars += len(text)
     scan.pages.append(text)
     scan.heights.append(page.rect.height)
+    scan.sizes.append((page.rect.width, page.rect.height))
     for name in labels_in(text):
         scan.mentioned.setdefault(name, []).append(index)
     images: list[Box] = [
