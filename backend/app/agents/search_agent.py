@@ -7,6 +7,7 @@ from pydantic_ai import Agent, RunContext
 from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
+from app.agents.model_factory import QUICK
 from app.agents.prompts import HISTORY_TEMPLATE, QUESTION_TEMPLATE, SEARCH_INSTRUCTIONS
 from app.config import AGENT_MAX_TOOL_CALLS
 from app.schemas.answer import AgentAnswer
@@ -24,7 +25,12 @@ class SearchDeps:
     seen: dict[str, PublicThesis] = field(default_factory=dict)
 
 
-_agent = Agent(output_type=AgentAnswer, deps_type=SearchDeps, instructions=SEARCH_INSTRUCTIONS)
+_agent = Agent(
+    output_type=AgentAnswer,
+    deps_type=SearchDeps,
+    instructions=SEARCH_INSTRUCTIONS,
+    model_settings=QUICK,
+)
 
 
 @_agent.tool

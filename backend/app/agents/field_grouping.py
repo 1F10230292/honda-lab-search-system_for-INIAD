@@ -4,11 +4,12 @@ from pydantic_ai import Agent
 from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
+from app.agents.model_factory import QUICK
 from app.agents.prompts import GROUPING_INSTRUCTIONS
 from app.schemas.answer import Grouping
 from app.schemas.thesis import PublicThesis
 
-_agent = Agent(output_type=Grouping, instructions=GROUPING_INSTRUCTIONS)
+_agent = Agent(output_type=Grouping, instructions=GROUPING_INSTRUCTIONS, model_settings=QUICK)
 
 
 async def group_into_fields(
