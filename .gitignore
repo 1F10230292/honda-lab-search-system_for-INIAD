@@ -1,0 +1,13 @@
+# 秘密・個人情報・データはコミットしない
+.env
+*.key
+backend/data/
+backend/.venv/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.pytest_cache/
+__pycache__/
+*.pyc
+frontend/node_modules/
+frontend/dist/
+*.log

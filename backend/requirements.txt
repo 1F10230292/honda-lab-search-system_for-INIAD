@@ -1,0 +1,11 @@
+fastapi==0.165.2
+httpx==0.29.0
+mypy==2.4.1
+numpy==2.4.6
+openai==3.66.0
+pydantic==2.14.4
+pydantic-ai-slim==2.79.0
+pymupdf==2.2
+pytest==9.2.0
+ruff==0.17.6
+uvicorn==0.56.0
