@@ -54,3 +54,7 @@ class AnswerEngine(Protocol):
     async def summarize(self, api_key: str, model_name: str, abstract: str) -> tuple[str, int]:
         """アブストラクトから、カードに出す要点を書く。(要点, 使ったトークン数) を返す。"""
         ...
+
+    async def check(self, api_key: str, model_name: str) -> None:
+        """モデルにつながるかを確かめる。つながらなければ、例外を出す。"""
+        ...

@@ -65,7 +65,14 @@ export function AdminHome({session, font}: AdminHomeProps) {
         )}
         {tab === 'pending' && <PendingTab apiKey={session.apiKey} onChanged={reloadTodo} />}
         {tab === 'usage' && <UsageTab />}
-        {tab === 'settings' && <SettingsTab font={font} onFont={session.changeFont} />}
+        {tab === 'settings' && (
+          <SettingsTab
+            font={font}
+            onFont={session.changeFont}
+            apiKey={session.apiKey}
+            onAskKey={session.askKey}
+          />
+        )}
       </main>
     </>
   );

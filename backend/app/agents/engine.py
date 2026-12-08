@@ -5,6 +5,7 @@ from collections.abc import Callable
 from pydantic_ai.models import Model
 
 from app.agents.field_grouping import group_into_fields
+from app.agents.model_check import check_model
 from app.agents.model_factory import build_model
 from app.agents.paper_chat_agent import run_paper_chat
 from app.agents.search_agent import run_search_agent
@@ -36,3 +37,6 @@ class PydanticAiEngine:
 
     async def summarize(self, api_key: str, model_name: str, abstract: str) -> tuple[str, int]:
         return await write_summary(self._build(api_key, model_name), abstract)
+
+    async def check(self, api_key: str, model_name: str) -> None:
+        await check_model(self._build(api_key, model_name))

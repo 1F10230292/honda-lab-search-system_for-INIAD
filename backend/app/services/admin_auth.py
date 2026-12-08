@@ -62,6 +62,18 @@ class AdminAuth:
         self.settings.set(PASSWORD_KEY, hash_password(password))
         self._sessions.clear()
 
+    def change_account(self, current: str, admin_id: str, new_password: str) -> bool:
+        """ID（と、入っていればパスワード）を変える。パスワードを変えたかを返す（F-A71）。"""
+        if not self.check_password(current):
+            raise AuthError("いまのパスワードが違います。")
+        if new_password:
+            self.set_account(admin_id, new_password)
+            return True
+        if not admin_id.strip():
+            raise AuthError("管理者 ID を入れてください。")
+        self.settings.set(ID_KEY, admin_id.strip())
+        return False
+
     def log_in(self, admin_id: str, password: str, client: str) -> str:
         """合っていれば、合言葉を返す。間違いが続いた通信元は、しばらく受け付けない。"""
         now = time.monotonic()

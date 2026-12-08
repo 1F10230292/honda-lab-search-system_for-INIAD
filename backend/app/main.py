@@ -12,6 +12,7 @@ from app.api import (
     admin_build,
     admin_data,
     admin_intake,
+    admin_models,
     admin_review,
     admin_settings,
     admin_usage,
@@ -24,6 +25,7 @@ from app.api.static_files import mount_frontend
 from app.config import DataPaths, default_paths, shared_mode
 from app.repositories.database import Database
 from app.repositories.embedding_client import embed_texts
+from app.repositories.model_catalog import list_models
 from app.repositories.paper_files import PaperFiles
 from app.repositories.saved_key import load_saved_key
 from app.repositories.settings_repository import SettingsRepository
@@ -96,6 +98,8 @@ def create_app(
     app.state.paper_batch = PaperBatchService(theses, registry)
     app.state.build = build = BuildService(ask_context)
     app.state.review = ReviewService(theses)
+    app.state.data_paths = paths
+    app.state.model_lister = list_models
     app.state.usage = UsageService(ask_context.turn_log, settings)
     # 公開と同時に、要点と索引まで作るとき（F-A29）に、公開の処理から呼ばれる
     app.state.build_finisher = lambda api_key: lambda: build.run_after_publish(api_key)
@@ -107,6 +111,7 @@ def create_app(
     app.include_router(admin_build.router)
     app.include_router(admin_review.router)
     app.include_router(admin_usage.router)
+    app.include_router(admin_models.router)
     app.include_router(paper_chat.router)
     app.include_router(papers.router)
     mount_frontend(app)
