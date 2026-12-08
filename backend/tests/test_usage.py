@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.config import DataPaths
 from app.main import create_app
-from app.schemas.log import ActionRecord, EntryLog, RankedResult, SearchLog, TurnRecord
+from app.schemas.log import ActionRecord, RankedResult, SearchLog, TurnRecord
 from tests.fake_ai import fake_embedder, scripted_engine
 
 ACCOUNT = {"admin_id": "teacher", "password": "test-password-1"}
@@ -39,7 +39,7 @@ def setup(tmp_path):
         turn("t2", question="=見つからない", searches=[SearchLog(query="x", results=[])])
     )
     log.append_turn(turn("t3", error="Timeout", label="改善後", seconds=6.0))
-    log.append_turn(turn("t4", question="", entry=EntryLog(form_input="入口の文", hit_count=0)))
+    log.append_turn(turn("t4", question="入口の文"))
     base = {"time": "2026-12-08T10:01:00+09:00", "conversation_id": "c1", "turn_id": "t1"}
     log.append_action(ActionRecord(**base, kind="good"))
     log.append_action(ActionRecord(**base, kind="read", thesis_id="T001", card_position=0))
@@ -56,7 +56,7 @@ def test_usage_counts_and_conditions(setup):
     assert view["no_hit_questions"] == ["=見つからない"]
     assert view["recent"][0]["question"] == "入口の文" and view["recent"][1]["error"] is True
     before = next(row for row in view["conditions"] if row["label"] == "改善前")
-    assert (before["turns"], before["no_hit"], before["good"], before["reads"]) == (3, 2, 1, 1)
+    assert (before["turns"], before["no_hit"], before["good"], before["reads"]) == (3, 1, 1, 1)
     assert before["median_seconds"] == 2.0
 
 

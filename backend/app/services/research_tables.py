@@ -21,10 +21,6 @@ TURN_FIELDS = [
     "answer_mode",
     "retriever",
     "question",
-    "form_input",
-    "hit_count",
-    "buttons_shown",
-    "selected_field",
     "n_searches",
     "n_shown",
     "shown_ids",
@@ -80,8 +76,7 @@ def reactions(actions: list[ActionRecord]) -> dict[str, Reaction]:
 
 def is_no_hit(turn: TurnRecord) -> bool:
     """探したのに、何も出せなかった質問。"""
-    asked = bool(turn.searches) or (turn.entry is not None and turn.entry.form_input != "")
-    return asked and not turn.error and not turn.shown_ids
+    return bool(turn.searches) and not turn.error and not turn.shown_ids
 
 
 def turn_rows(turns: list[TurnRecord], actions: list[ActionRecord]) -> list[Row]:
@@ -89,13 +84,8 @@ def turn_rows(turns: list[TurnRecord], actions: list[ActionRecord]) -> list[Row]
     rows = []
     for turn in turns:
         reaction = found.get(turn.turn_id, Reaction())
-        entry = turn.entry
-        row: Row = turn.model_dump(exclude={"searches", "shown_ids", "entry"})
+        row: Row = turn.model_dump(exclude={"searches", "shown_ids"})
         row.update(
-            form_input=entry.form_input if entry else "",
-            hit_count=entry.hit_count if entry else "",
-            buttons_shown=entry.buttons_shown if entry else "",
-            selected_field=entry.selected_field if entry else "",
             n_searches=len(turn.searches),
             n_shown=len(turn.shown_ids),
             shown_ids=" ".join(turn.shown_ids),

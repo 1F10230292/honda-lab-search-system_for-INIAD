@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from app.repositories.thesis_repository import now_text
 from app.schemas.ask import SearchDetail
-from app.schemas.log import EntryLog, TurnRecord
+from app.schemas.log import TurnRecord
 from app.services.search_session import SearchSession
 
 
@@ -19,7 +19,6 @@ class TurnTrace:
     answered_with_text: bool = False
     tokens: int = 0
     error: str = ""
-    entry: EntryLog | None = None
     session: SearchSession | None = None
     turn_id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     started: float = field(default_factory=time.monotonic)
@@ -34,8 +33,7 @@ class TurnTrace:
             return None
         return SearchDetail(
             queries=[log.query for log in self.session.logs],
-            # 分野ボタンを出したときは、まだカードを出していないので、入口で数えた件数を使う
-            hit_count=self.entry.hit_count if self.entry else len(self.shown_ids),
+            hit_count=len(self.shown_ids),
             seconds=round(time.monotonic() - self.started, 2),
             answer_mode=self.answer_mode,
             retriever=self.session.kind.value,
@@ -59,5 +57,4 @@ class TurnTrace:
             error=self.error,
             label=label,
             version=version,
-            entry=self.entry,
         )

@@ -1,6 +1,6 @@
 """質問に答えるのに要るものをまとめたもの。起動のときに 1 つ作り、テストでは中身を差し替える。"""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from app.config import DEFAULT_CHAT_MODEL
 from app.repositories.settings_repository import SettingsRepository
@@ -9,7 +9,6 @@ from app.repositories.turn_log import TurnLog
 from app.repositories.vector_index import VectorIndexStore
 from app.services.answer_engine import AnswerEngine
 from app.services.cards import PaperLookup, no_papers
-from app.services.conversation_store import ConversationStore
 from app.services.retrievers import RetrieverKind
 from app.services.search_session import Embedder, SearchSession
 
@@ -27,7 +26,6 @@ class AskContext:
     engine: AnswerEngine
     embedder: Embedder
     has_paper: PaperLookup = no_papers
-    conversations: ConversationStore = field(default_factory=ConversationStore)
     # 研究で比べるときは、ここを変える（画面では選ばせない）
     retriever: RetrieverKind = RetrieverKind.HYBRID
 

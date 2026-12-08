@@ -15,8 +15,6 @@ RRF_K = 60
 SEARCH_RESULT_LIMIT = 8
 AGENT_MAX_TOOL_CALLS = 6
 AI_TIMEOUT_SECONDS = 90
-# これ以上なら分野ボタンを出す（要件定義書 F-S51）
-FIELD_BUTTON_THRESHOLD = 6
 
 # 「AI と話す」で、1 つの質問のあいだに AI が見られる画像の数と、頼める回数（F-S44）
 PAPER_CHAT_MAX_VIEWS = 4

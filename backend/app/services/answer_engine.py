@@ -1,10 +1,10 @@
-"""AI に頼む 3 つの仕事の口。検索や進行の処理は、AI の呼び方を知らずに、この口だけを使う。"""
+"""AI に頼む仕事の口。検索や進行の処理は、AI の呼び方を知らずに、この口だけを使う。"""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from app.schemas.answer import AgentAnswer, Grouping
+from app.schemas.answer import AgentAnswer
 from app.schemas.thesis import PublicThesis
 
 SearchFunction = Callable[[str], Awaitable[list[PublicThesis]]]
@@ -42,10 +42,6 @@ class AnswerEngine(Protocol):
     async def answer(
         self, api_key: str, model_name: str, question: str, history: str, search: SearchFunction
     ) -> AgentResult: ...
-
-    async def group(
-        self, api_key: str, model_name: str, question: str, theses: list[PublicThesis]
-    ) -> tuple[Grouping, int]: ...
 
     async def paper_chat(self, api_key: str, model_name: str, job: PaperChatJob) -> tuple[str, int]:
         """論文について答える。(回答の文, トークン数) を返す。"""

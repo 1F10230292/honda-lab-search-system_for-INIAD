@@ -14,12 +14,3 @@ class AgentAnswer(BaseModel):
     thesis_ids: list[str] = Field(
         default_factory=list, description="カードにする卒論の番号。関係の強い順"
     )
-
-
-class FieldGroup(BaseModel):
-    name: str = Field(description="質問の言葉に寄せた短い分野名")
-    thesis_ids: list[str]
-
-
-class Grouping(BaseModel):
-    fields: list[FieldGroup]

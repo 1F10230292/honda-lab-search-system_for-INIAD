@@ -5,14 +5,12 @@ const MAX_HISTORY = 20;
 const MAX_TEXT = 2000;
 
 /** 届いたイベント 1 つを、いま答えている途中の発言に反映する。 */
-export function applyEvent(item: AssistantItem, event: AskEvent, surfaceIds: string[]): AssistantItem {
+export function applyEvent(item: AssistantItem, event: AskEvent): AssistantItem {
   switch (event.type) {
     case 'status':
       return {...item, status: event.text};
     case 'text':
       return {...item, status: '', texts: [...item.texts, event.text]};
-    case 'a2ui':
-      return {...item, status: '', surfaceIds: [...item.surfaceIds, ...surfaceIds]};
     case 'cards':
       return {...item, status: '', cards: event.cards, question: event.question, source: event.source};
     case 'error':

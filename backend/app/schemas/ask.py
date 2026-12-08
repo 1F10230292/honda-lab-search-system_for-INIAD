@@ -5,7 +5,6 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.config import MAX_QUESTION_CHARS
-from app.schemas.a2ui import ClientAction
 from app.schemas.thesis import PublicThesis
 
 MAX_HISTORY_TURNS = 20
@@ -19,10 +18,7 @@ class ChatTurn(BaseModel):
 
 class AskRequest(BaseModel):
     conversation_id: str = Field(pattern=r"^[A-Za-z0-9-]{8,64}$")
-    # start: 会話の始まり（フォームを出す） / message: 入力欄からの質問 / action: A2UI の操作
-    kind: Literal["start", "message", "action"]
-    message: str | None = Field(default=None, max_length=MAX_QUESTION_CHARS)
-    action: ClientAction | None = None
+    message: str = Field(max_length=MAX_QUESTION_CHARS)
     history: list[ChatTurn] = Field(default_factory=list, max_length=MAX_HISTORY_TURNS)
 
 
@@ -49,15 +45,10 @@ class TextEvent(BaseModel):
     text: str
 
 
-class A2uiEvent(BaseModel):
-    type: Literal["a2ui"] = "a2ui"
-    messages: list[dict[str, object]]
-
-
 class CardsEvent(BaseModel):
     type: Literal["cards"] = "cards"
     cards: list[ThesisCard]
-    # 右の一覧の見出しに使う。question は探した言葉、source は「あなたの質問」か分野名
+    # 右の一覧の見出しに使う。question は探した言葉、source は「あなたの質問」
     question: str
     source: str
 
@@ -73,4 +64,4 @@ class ErrorEvent(BaseModel):
     message: str
 
 
-AskEvent = StatusEvent | TextEvent | A2uiEvent | CardsEvent | DoneEvent | ErrorEvent
+AskEvent = StatusEvent | TextEvent | CardsEvent | DoneEvent | ErrorEvent

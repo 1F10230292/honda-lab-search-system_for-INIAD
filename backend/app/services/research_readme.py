@@ -16,10 +16,6 @@ version              システムの版
 answer_mode          回答方式
 retriever            検索器
 question             質問の文
-form_input           入口のフォームに入れた文
-hit_count            入口で該当した件数
-buttons_shown        分野ボタンを出したか（1／0）
-selected_field       押した分野
 n_searches           検索した回数
 n_shown              カードで出した卒論の数
 shown_ids            出した卒論の番号（空白区切り）

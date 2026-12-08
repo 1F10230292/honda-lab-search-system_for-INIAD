@@ -18,7 +18,7 @@ export function StudentPage() {
   // 設定が届くまでは、キーの窓を出さない（この PC に保存したキーを使えるかが、まだ分からないため）
   const [config, setConfig] = useState<ConfigResponse | null>(null);
   const key = useApiKey(config?.stored_key_available ?? false);
-  const chat = useConversation(key.choice, config !== null && key.decided);
+  const chat = useConversation(key.choice);
   const [reading, setReading] = useState<ThesisCard | null>(null);
   const [talking, setTalking] = useState<ThesisCard | null>(null);
 
@@ -56,8 +56,7 @@ export function StudentPage() {
       <main className="page__body">
         <ChatPane
           items={chat.items}
-          processor={chat.processor}
-          busy={chat.busy}
+          busy={chat.busy || config === null || !key.decided}
           examples={config?.examples ?? []}
           onSend={chat.sendMessage}
           onRate={record}

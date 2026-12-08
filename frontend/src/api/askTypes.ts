@@ -1,4 +1,4 @@
-// POST /api/ask の入出力。backend/app/schemas/ask.py・thesis.py・a2ui.py と必ず一致させる。
+// POST /api/ask の入出力。backend/app/schemas/ask.py・thesis.py と必ず一致させる。
 
 export type PublicThesis = {
   id: string;
@@ -30,27 +30,15 @@ export type ChatTurn = {
   thesis_ids: string[];
 };
 
-export type ClientAction = {
-  name: string;
-  surfaceId: string;
-  context: Record<string, unknown>;
-};
-
 export type AskRequest = {
   conversation_id: string;
-  kind: 'start' | 'message' | 'action';
-  message?: string;
-  action?: ClientAction;
+  message: string;
   history: ChatTurn[];
 };
-
-/** A2UI v1.0 のメッセージ。中身は @a2ui/web_core が確かめるので、ここでは形を決めない。 */
-export type A2uiMessage = Record<string, unknown>;
 
 export type AskEvent =
   | {type: 'status'; text: string}
   | {type: 'text'; text: string}
-  | {type: 'a2ui'; messages: A2uiMessage[]}
   | {type: 'cards'; cards: ThesisCard[]; question: string; source: string}
   | {type: 'error'; message: string}
   | {type: 'done'; turn_id: string; detail: SearchDetail | null};

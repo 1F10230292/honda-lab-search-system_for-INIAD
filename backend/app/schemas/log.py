@@ -14,16 +14,6 @@ class SearchLog(BaseModel):
     results: list[RankedResult]
 
 
-class EntryLog(BaseModel):
-    """検索の入口（フォームと分野ボタン）についての記録。"""
-
-    form_input: str = ""
-    hit_count: int = 0
-    buttons_shown: bool = False
-    fields: dict[str, int] = Field(default_factory=dict)
-    selected_field: str = ""
-
-
 class TurnRecord(BaseModel):
     time: str
     turn_id: str
@@ -40,7 +30,6 @@ class TurnRecord(BaseModel):
     error: str = ""
     label: str = ""
     version: str = ""
-    entry: EntryLog | None = None
 
 
 class PaperChatRecord(BaseModel):

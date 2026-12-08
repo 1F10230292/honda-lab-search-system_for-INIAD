@@ -29,7 +29,7 @@ def make_client(tmp_path, shared: bool, host: str):
 
 
 def ask(client, headers=None):
-    body = {"conversation_id": "conv-0001", "kind": "message", "message": "画像認識", "history": []}
+    body = {"conversation_id": "conv-0001", "message": "画像認識", "history": []}
     return client.post("/api/ask", json=body, headers=headers or {})
 
 

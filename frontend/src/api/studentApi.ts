@@ -7,7 +7,7 @@ export async function fetchConfig(): Promise<ConfigResponse> {
   return (await response.json()) as ConfigResponse;
 }
 
-const ASK_EVENTS = ['status', 'text', 'a2ui', 'cards', 'error', 'done'] as const;
+const ASK_EVENTS = ['status', 'text', 'cards', 'error', 'done'] as const;
 
 /** 質問を送り、届いたイベントを順に onEvent へ渡す。 */
 export function ask(request: AskRequest, key: KeyChoice, onEvent: (event: AskEvent) => void): Promise<void> {

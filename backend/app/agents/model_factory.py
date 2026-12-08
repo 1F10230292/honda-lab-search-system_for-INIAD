@@ -12,7 +12,7 @@ from app.config import AI_BASE_URL
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
 
-# 検索と分野分けは、考える量を少なくして速くする（旧システムと同じ設定）
+# 検索は、考える量を少なくして速くする（旧システムと同じ設定）
 QUICK = OpenAIResponsesModelSettings(openai_reasoning_effort="low")
 
 

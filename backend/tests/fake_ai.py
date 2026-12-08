@@ -23,10 +23,9 @@ def _searched(messages: list[ModelMessage]) -> bool:
 
 def scripted_engine(
     answer: dict[str, object] | list[dict[str, object]],
-    grouping: dict[str, object] | None = None,
     query: str = "画像認識",
 ) -> "RecordingEngine":
-    """1 回目は検索の道具を呼び、2 回目に answer を返す。分野分けには grouping を返す。
+    """1 回目は検索の道具を呼び、2 回目に answer を返す。
 
     answer を並びで渡すと、質問のたびに順に返す（最後のものは、繰り返し返す）。
     """
@@ -37,8 +36,6 @@ def scripted_engine(
     def respond(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         seen_prompts.append(json.dumps([str(m) for m in messages], ensure_ascii=False))
         output_tool = info.output_tools[0].name
-        if not info.function_tools:
-            return ModelResponse(parts=[ToolCallPart(output_tool, grouping or {"fields": []})])
         if not _searched(messages):
             return ModelResponse(parts=[ToolCallPart("search_theses", {"query": query})])
         nonlocal given

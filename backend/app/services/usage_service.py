@@ -42,7 +42,7 @@ class UsageService:
         recent = [
             RecentQuestion(
                 time=turn.time,
-                question=turn.question or (turn.entry.form_input if turn.entry else ""),
+                question=turn.question,
                 answer_mode=turn.answer_mode,
                 shown=len(turn.shown_ids),
                 error=bool(turn.error),
