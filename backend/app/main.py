@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.agents.engine import PydanticAiEngine
-from app.api import admin_auth, paper_chat, papers, student
+from app.api import admin_auth, admin_settings, paper_chat, papers, student
 from app.api.security import SavedKeyPolicy
 from app.api.static_files import mount_frontend
 from app.config import DataPaths, default_paths, shared_mode
@@ -76,6 +76,7 @@ def create_app(
     app.state.admin_auth = AdminAuth(settings)
     app.include_router(student.router)
     app.include_router(admin_auth.router)
+    app.include_router(admin_settings.router)
     app.include_router(paper_chat.router)
     app.include_router(papers.router)
     mount_frontend(app)

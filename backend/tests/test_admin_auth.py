@@ -71,3 +71,13 @@ def test_posts_from_other_sites_are_refused(tmp_path):
     client = client_from(app)
     headers = {"Origin": "http://evil.example"}
     assert client.post("/api/admin/setup", json=ACCOUNT, headers=headers).status_code == 403
+
+
+def test_admin_routes_need_login(tmp_path):
+    app = make_app(tmp_path)
+    client = client_from(app)
+    assert client.post("/api/admin/settings/font", json={"font": "特大"}).status_code == 401
+    client.post("/api/admin/setup", json=ACCOUNT)
+    assert client.post("/api/admin/settings/font", json={"font": "特大"}).status_code == 200
+    assert client.get("/api/admin/me").json()["font"] == "特大"
+    assert client.post("/api/admin/settings/font", json={"font": "巨大"}).status_code == 422

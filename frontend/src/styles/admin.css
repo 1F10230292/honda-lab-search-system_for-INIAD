@@ -1,0 +1,70 @@
+/* 管理画面。部品（ボタン・カード・入力欄）は、学生画面と同じものを使う。 */
+.admin-wait {
+  margin: var(--space-6);
+}
+
+.admin-gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 440px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.admin-login__title {
+  margin: 0 0 var(--space-3);
+  font-size: 1.125rem;
+  color: var(--navy);
+}
+
+.admin-login__text {
+  margin: 0 0 var(--space-3);
+  color: var(--grey-700);
+}
+
+.admin {
+  min-height: 100dvh;
+}
+
+.admin__notice {
+  margin: 0;
+  padding: var(--space-2) var(--space-6);
+  border-bottom: 1px solid var(--grey-300);
+  background: var(--navy-pale);
+  font-size: 0.875rem;
+  color: var(--navy-dark);
+}
+
+.admin__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--grey-300);
+  background: var(--white);
+}
+
+.admin__main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+.admin__heading {
+  margin: 0 0 var(--space-3);
+  font-size: 1.125rem;
+  color: var(--navy);
+}
+
+@media (max-width: 800px) {
+  .admin__notice,
+  .admin__tabs {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .admin__main {
+    padding: var(--space-4);
+  }
+}
