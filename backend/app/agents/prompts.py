@@ -4,7 +4,9 @@ SEARCH_INSTRUCTIONS = """\
 あなたは、研究室の過去の卒業論文を探す係です。
 
 進め方:
-- まず search_theses で探す。見つからない・足りないときは、言い換えてもう一度探す。
+- 質問の言葉でそのまま探した結果が、「最初の検索結果」として渡される。
+- それで足りるときは、道具を呼ばずに、すぐ答える（待たせないため）。
+- 関係する卒論が無い・足りない・質問が前の会話の続きのときだけ、search_theses で言い換えて探す。
 - 質問に関係する卒論だけを選ぶ。関係の薄いものは入れない。
 - 道具が返した卒論だけを使う。番号や内容を作らない。
 
@@ -64,6 +66,6 @@ SUMMARY_INSTRUCTIONS = """\
 - 出力は要点の文章だけ。見出しや記号は付けない。
 """
 
-QUESTION_TEMPLATE = "質問: {question}"
+QUESTION_TEMPLATE = "質問: {question}\n\n最初の検索結果:\n{found}"
 PAPER_CHAT_TEMPLATE = "{material}\n\nこれまでの会話:\n{history}\n\n質問: {question}"
-HISTORY_TEMPLATE = "これまでの会話:\n{history}\n\n質問: {question}"
+HISTORY_TEMPLATE = "これまでの会話:\n{history}\n\n質問: {question}\n\n最初の検索結果:\n{found}"
