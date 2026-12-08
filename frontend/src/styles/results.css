@@ -1,0 +1,102 @@
+/* 一覧の側：見出しと、線で区切った論文の並び */
+.results--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+}
+
+.results__hint {
+  margin: 0;
+  color: var(--grey-500);
+  text-align: center;
+}
+
+.results__source {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--grey-500);
+}
+
+.results__heading {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.results__count {
+  margin-left: var(--space-3);
+}
+
+.results__list {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--grey-300);
+}
+
+.result__headline {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--navy);
+}
+
+.result__meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--grey-700);
+}
+
+.result__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.result__tags-label {
+  font-size: 0.75rem;
+  color: var(--grey-500);
+}
+
+.result__tags ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result__tags li {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--navy-pale);
+  font-size: 0.8125rem;
+  color: var(--navy);
+}
+
+/* 要点は 2 行まで。続きは「…」で切る */
+.result__summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}

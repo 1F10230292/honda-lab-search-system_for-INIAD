@@ -104,4 +104,5 @@ async def _handle_action(
     trace.entry = EntryLog(form_input=state.question, selected_field=field, hit_count=len(cards))
     surface_id = entry_messages.fields_surface_id(request.conversation_id)
     yield A2uiEvent(messages=entry_messages.to_json(entry_messages.mark_used(surface_id, field)))
-    yield CardsEvent(cards=cards)
+    yield TextEvent(text=f"「{field}」の論文 {len(cards)} 件を並べました。")
+    yield CardsEvent(cards=cards, question=state.question, source=field)

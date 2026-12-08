@@ -53,7 +53,7 @@ export type AskEvent =
   | {type: 'status'; text: string}
   | {type: 'text'; text: string}
   | {type: 'a2ui'; messages: A2uiMessage[]}
-  | {type: 'cards'; cards: ThesisCard[]}
+  | {type: 'cards'; cards: ThesisCard[]; question: string; source: string}
   | {type: 'error'; message: string}
   | {type: 'done'; turn_id: string; detail: SearchDetail | null};
 

@@ -4,7 +4,7 @@ import {CommonSchemas} from '@a2ui/web_core/v1_0';
 import type {FormEvent} from 'react';
 import {z} from 'zod';
 import {Button} from '../components/ui/Button';
-import {TextInput} from '../components/ui/TextInput';
+import {TextArea} from '../components/ui/TextArea';
 
 // backend/app/schemas/a2ui.py の ENTRY_CATALOG_ID と同じにする
 export const ENTRY_CATALOG_ID = 'https://thesis-search.local/catalogs/entry/v1';
@@ -13,8 +13,10 @@ const SearchFormApi = {
   name: 'SearchForm',
   schema: z.object({
     label: CommonSchemas.DynamicString,
+    placeholder: CommonSchemas.DynamicString,
     value: CommonSchemas.DynamicString,
     submitLabel: CommonSchemas.DynamicString,
+    usedLabel: CommonSchemas.DynamicString,
     disabled: CommonSchemas.DynamicBoolean,
     onSubmit: CommonSchemas.Action,
   }),
@@ -28,15 +30,16 @@ const SearchForm = createComponentImplementation(SearchFormApi, ({props}) => {
   };
   return (
     <form className="entry-form" onSubmit={submit}>
-      <TextInput
+      <TextArea
         label={props.label ?? ''}
+        placeholder={props.placeholder ?? ''}
         value={value}
         disabled={props.disabled ?? false}
         maxLength={500}
         onChange={event => props.setValue(event.target.value)}
       />
       <Button type="submit" variant="primary" disabled={props.disabled || value.trim() === ''}>
-        {props.submitLabel}
+        {props.disabled ? props.usedLabel : props.submitLabel}
       </Button>
     </form>
   );
@@ -60,9 +63,11 @@ const FieldButtons = createComponentImplementation(FieldButtonsApi, ({props}) =>
         key={option.label}
         disabled={props.disabled ?? false}
         aria-pressed={props.selected === option.label}
+        className="entry-fields__option"
         onClick={() => option.onSelect()}
       >
-        {option.label}（{option.count} 件）
+        <span>{option.label}</span>
+        <span className="entry-fields__count">{option.count}件</span>
       </Button>
     ))}
   </div>

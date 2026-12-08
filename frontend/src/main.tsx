@@ -6,6 +6,9 @@ import {createRoot} from 'react-dom/client';
 import {StudentPage} from './pages/StudentPage';
 import './styles/tokens.css';
 import './styles/ui.css';
+import './styles/layout.css';
+import './styles/chat.css';
+import './styles/results.css';
 import './styles/student.css';
 
 const root = document.getElementById('root');

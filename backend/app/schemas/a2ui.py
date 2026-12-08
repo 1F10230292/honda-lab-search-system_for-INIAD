@@ -34,8 +34,10 @@ class SearchFormComponent(BaseModel):
     id: str = ROOT_COMPONENT_ID
     component: Literal["SearchForm"] = "SearchForm"
     label: str
+    placeholder: str
     value: DataBinding
     submitLabel: str  # noqa: N815  A2UI の約束に合わせた名前
+    usedLabel: str  # noqa: N815
     disabled: DataBinding
     onSubmit: Action  # noqa: N815
 

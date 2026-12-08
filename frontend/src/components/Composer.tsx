@@ -1,4 +1,3 @@
-import {Send} from 'lucide-react';
 import {useState, type FormEvent} from 'react';
 import {Button} from './ui/Button';
 import {TextInput} from './ui/TextInput';
@@ -30,7 +29,7 @@ export function Composer({disabled, placeholder, onSend}: ComposerProps) {
         onChange={event => setText(event.target.value)}
       />
       <Button type="submit" variant="primary" disabled={disabled || text.trim() === ''}>
-        <Send size={16} aria-hidden /> 送る
+        送信
       </Button>
     </form>
   );

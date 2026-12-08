@@ -20,6 +20,7 @@ from app.services.field_groups import clean_grouping
 from app.services.turn_trace import TurnTrace
 
 NOT_FOUND = "該当する卒論は見つかりませんでした。言葉を変えて、もう一度お試しください。"
+OWN_QUESTION = "あなたの質問"
 MODE_KEYWORD = "keyword_only"
 MODE_AGENT = "agent"
 
@@ -35,7 +36,8 @@ async def answer_question(
     if not api_key:
         trace.answer_mode = MODE_KEYWORD
         found = await trace.session.search(trace.question)
-        for event in _show(trace, cards_without_ai(found, ctx.has_paper)):
+        cards = cards_without_ai(found, ctx.has_paper)
+        for event in _show(trace, cards, f"キーワード検索で {len(cards)} 件見つかりました。"):
             yield event
         return
     trace.answer_mode = MODE_AGENT
@@ -55,8 +57,14 @@ async def answer_question(
             for event in _offer_fields(ctx, trace, fields, len(cards)):
                 yield event
             return
-    for event in _show(trace, cards):
+    for event in _show(trace, cards, _few_hits_text(len(cards), from_form)):
         yield event
+
+
+def _few_hits_text(count: int, from_form: bool) -> str:
+    if from_form and count < FIELD_BUTTON_THRESHOLD:
+        return f"該当する論文が {count} 件だけだったので、分野に分けずにそのまま並べました。"
+    return f"関係しそうな論文 {count} 件を並べました。"
 
 
 def history_text(history: list[ChatTurn]) -> str:
@@ -68,14 +76,18 @@ def history_text(history: list[ChatTurn]) -> str:
     return "\n".join(lines)
 
 
-def _show(trace: TurnTrace, cards: list[ThesisCard]) -> list[AskEvent]:
+def _show(trace: TurnTrace, cards: list[ThesisCard], guide: str) -> list[AskEvent]:
+    """会話の側に 1 文の案内を出し、論文は一覧の側に出す。"""
     if trace.entry is not None:
         trace.entry.hit_count = len(cards)
     if not cards:
         trace.answered_with_text = True
         return [TextEvent(text=NOT_FOUND)]
     trace.shown_ids = [card.thesis.id for card in cards]
-    return [CardsEvent(cards=cards)]
+    return [
+        TextEvent(text=guide),
+        CardsEvent(cards=cards, question=trace.question, source=OWN_QUESTION),
+    ]
 
 
 async def _split_into_fields(
@@ -102,5 +114,7 @@ def _offer_fields(
         trace.entry.buttons_shown = True
         trace.entry.fields = counts
     messages = entry_messages.field_buttons(trace.conversation_id, counts)
-    guide = f"{total} 件見つかりました。近いものを選んでください。"
+    guide = (
+        f"関係しそうな論文が {total} 件ありました。分野ごとに分けたので、近いものを選んでください。"
+    )
     return [TextEvent(text=guide), A2uiEvent(messages=entry_messages.to_json(messages))]

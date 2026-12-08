@@ -1,21 +1,19 @@
 import {A2uiSurface} from '@a2ui/react';
 import type {EntryProcessor} from '../a2ui/entryProcessor';
-import type {EventKind, ThesisCard} from '../api/askTypes';
+import type {EventKind} from '../api/askTypes';
 import type {AssistantItem} from '../hooks/conversationTypes';
 import {AnswerFooter} from './AnswerFooter';
-import {ThesisCardView} from './ThesisCardView';
 
 type AssistantMessageProps = {
   item: AssistantItem;
   processor: EntryProcessor;
-  onEvent: (kind: EventKind, card?: ThesisCard, position?: number) => void;
-  canChat: boolean;
+  onRate: (kind: Extract<EventKind, 'good' | 'bad'>) => void;
 };
 
-export function AssistantMessage({item, processor, onEvent, canChat}: AssistantMessageProps) {
-  // 評価を付けられるのは、質問への答え（カードか文章）だけ。フォームや分野ボタンを出しただけの発言には付けない
-  const isAnswer = item.cards.length > 0 || (item.texts.length > 0 && item.surfaceIds.length === 0);
-  const answered = item.done && isAnswer;
+/** 会話の側に出す、AI の発言 1 つ。論文の一覧は、ここではなく ResultsPane が出す。 */
+export function AssistantMessage({item, processor, onRate}: AssistantMessageProps) {
+  // 文章だけの回答（該当なし・説明など）には、ここで評価を付ける。論文を出した回答の評価は、一覧の下に付く
+  const textOnly = item.cards.length === 0 && item.surfaceIds.length === 0 && item.texts.length > 0;
   return (
     <div className="message message--assistant">
       {item.texts.map((text, index) => (
@@ -25,16 +23,14 @@ export function AssistantMessage({item, processor, onEvent, canChat}: AssistantM
       ))}
       {item.surfaceIds.map(surfaceId => {
         const surface = processor.model.surfacesMap.get(surfaceId);
-        return surface === undefined ? null : <A2uiSurface key={surfaceId} surface={surface} />;
+        if (surface === undefined) return null;
+        return (
+          <div key={surfaceId} className="a2ui-block">
+            <span className="a2ui-block__label">A2UI</span>
+            <A2uiSurface surface={surface} />
+          </div>
+        );
       })}
-      {item.cards.map((card, index) => (
-        <ThesisCardView
-          key={card.thesis.id}
-          card={card}
-          canChat={canChat}
-          onPaperAction={kind => onEvent(kind, card, index)}
-        />
-      ))}
       {item.status !== '' && (
         <p className="message__status" role="status">
           {item.status}…
@@ -45,7 +41,7 @@ export function AssistantMessage({item, processor, onEvent, canChat}: AssistantM
           {item.error}
         </p>
       )}
-      {answered && <AnswerFooter detail={item.detail} onRate={rating => onEvent(rating)} />}
+      {item.done && textOnly && <AnswerFooter detail={item.detail} onRate={onRate} />}
     </div>
   );
 }

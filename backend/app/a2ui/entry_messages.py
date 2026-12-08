@@ -17,6 +17,7 @@ from app.schemas.a2ui import (
 SUBMIT_SEARCH = "submit_search"
 SELECT_FIELD = "select_field"
 FORM_LABEL = "どのようなことを検索したいか"
+FORM_PLACEHOLDER = "例：口コミサイトをスクレイピングして感情分析したい"
 
 
 def form_surface_id(conversation_id: str) -> str:
@@ -33,8 +34,10 @@ def search_form(conversation_id: str) -> list[A2uiMessage]:
     )
     form = SearchFormComponent(
         label=FORM_LABEL,
+        placeholder=FORM_PLACEHOLDER,
         value=DataBinding(path="/query"),
-        submitLabel="検索する",
+        submitLabel="送る",
+        usedLabel="送信済み",
         disabled=DataBinding(path="/used"),
         onSubmit=action,
     )

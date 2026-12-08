@@ -10,10 +10,12 @@
             "id": "root",
             "component": "SearchForm",
             "label": "どのようなことを検索したいか",
+            "placeholder": "例：口コミサイトをスクレイピングして感情分析したい",
             "value": {
               "@path": "/query"
             },
-            "submitLabel": "検索する",
+            "submitLabel": "送る",
+            "usedLabel": "送信済み",
             "disabled": {
               "@path": "/used"
             },

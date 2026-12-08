@@ -1,0 +1,98 @@
+/* 会話の側：発言、A2UI の部品、例の質問、入力欄 */
+.message {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.message--user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--white);
+}
+
+.message__text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.message__status {
+  margin: 0;
+  color: var(--grey-700);
+}
+
+.message__error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--navy);
+  background: var(--white);
+  font-weight: 700;
+}
+
+/* A2UI で出した部品は、点線で囲んで見分けられるようにする */
+.a2ui-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px dashed var(--grey-500);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.a2ui-block__label {
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--grey-500);
+}
+
+.entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.entry-form .button {
+  align-self: flex-end;
+}
+
+.entry-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.entry-fields__option {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+}
+
+.entry-fields__count {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.composer .field {
+  flex: 1;
+}

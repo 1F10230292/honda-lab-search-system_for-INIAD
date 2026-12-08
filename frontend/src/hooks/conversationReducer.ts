@@ -14,7 +14,7 @@ export function applyEvent(item: AssistantItem, event: AskEvent, surfaceIds: str
     case 'a2ui':
       return {...item, status: '', surfaceIds: [...item.surfaceIds, ...surfaceIds]};
     case 'cards':
-      return {...item, status: '', cards: event.cards};
+      return {...item, status: '', cards: event.cards, question: event.question, source: event.source};
     case 'error':
       return {...item, status: '', error: event.message};
     case 'done':

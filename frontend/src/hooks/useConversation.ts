@@ -16,11 +16,11 @@ export function useConversation(apiKey: string, ready: boolean) {
   const processor = bridge.processor;
 
   const run = useCallback(
-    async (body: RequestBody, userText: string) => {
+    async (body: RequestBody, userText: string, shown = true) => {
       setBusy(true);
       let answer = emptyAssistant();
       const history = toHistory(itemsRef.current);
-      const added: ChatItem[] = userText ? [{id: newId(), role: 'user', text: userText}, answer] : [answer];
+      const added: ChatItem[] = userText ? [{id: newId(), role: 'user', text: userText, shown}, answer] : [answer];
       setItems(current => [...current, ...added]);
       await ask({...body, conversation_id: conversationId, history}, apiKey, event => {
         const surfaceIds = event.type === 'a2ui' ? applyMessages(processor, event.messages) : [];
@@ -38,7 +38,7 @@ export function useConversation(apiKey: string, ready: boolean) {
     itemsRef.current = items;
     bridge.setHandler((action: ClientAction) => {
       const shown = String(action.context.query ?? action.context.field ?? '');
-      void run({kind: 'action', action}, shown);
+      void run({kind: 'action', action}, shown, false);
     });
   }, [bridge, items, run]);
 

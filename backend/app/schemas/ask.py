@@ -59,6 +59,9 @@ class A2uiEvent(BaseModel):
 class CardsEvent(BaseModel):
     type: Literal["cards"] = "cards"
     cards: list[ThesisCard]
+    # 右の一覧の見出しに使う。question は探した言葉、source は「あなたの質問」か分野名
+    question: str
+    source: str
 
 
 class DoneEvent(BaseModel):

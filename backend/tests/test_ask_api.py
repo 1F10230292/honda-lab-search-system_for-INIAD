@@ -74,8 +74,10 @@ def test_start_shows_greeting_and_form(tmp_path):
 def test_five_or_fewer_hits_show_cards_without_buttons(tmp_path):
     client, _ = make_client(tmp_path, scripted_engine(picks(["T001", "T002", "T003"])))
     events, _ = ask(client, submit())
-    assert kinds(events) == ["a2ui", "status", "cards", "done"]
-    cards = events[2][1]["cards"]
+    assert kinds(events) == ["a2ui", "status", "text", "cards", "done"]
+    assert "3 件だけ" in events[2][1]["text"]
+    assert events[3][1]["question"] == "画像認識" and events[3][1]["source"] == "あなたの質問"
+    cards = events[3][1]["cards"]
     assert [card["thesis"]["id"] for card in cards] == ["T001", "T002", "T003"]
     assert cards[0]["headline"] == "T001 の見出し" and cards[0]["tags"] == ["画像"]
 
@@ -92,8 +94,8 @@ def test_six_or_more_hits_show_field_buttons_then_cards(tmp_path):
     assert [(o["label"], o["count"]) for o in options] == [("農業", 2), ("医療", 4)]
 
     events, _ = ask(client, select("医療"))
-    assert kinds(events) == ["a2ui", "cards", "done"]
-    assert len(events[1][1]["cards"]) == 4
+    assert kinds(events) == ["a2ui", "text", "cards", "done"]
+    assert len(events[2][1]["cards"]) == 4 and events[2][1]["source"] == "医療"
     # 二度目と、サーバーが出していない分野は受け付けない
     assert kinds(ask(client, select("農業"))[0]) == ["error", "done"]
 
@@ -117,22 +119,22 @@ def test_follow_up_message_never_uses_a2ui(tmp_path):
     ids = [f"T00{n}" for n in range(1, 7)]
     client, _ = make_client(tmp_path, scripted_engine(picks(ids)), count=6)
     events, _ = ask(client, {"kind": "message", "message": "ほかには？"})
-    assert kinds(events) == ["status", "cards", "done"]
+    assert kinds(events) == ["status", "text", "cards", "done"]
 
 
 def test_invented_thesis_ids_are_dropped(tmp_path):
     client, _ = make_client(tmp_path, scripted_engine(picks(["T001", "T999"])))
     events, _ = ask(client, submit())
-    assert [card["thesis"]["id"] for card in events[2][1]["cards"]] == ["T001"]
+    assert [card["thesis"]["id"] for card in events[3][1]["cards"]] == ["T001"]
 
 
 def test_without_key_uses_keyword_search_and_summary_as_headline(tmp_path):
     client, _ = make_client(tmp_path, scripted_engine(picks([])), count=7)
     events, _ = ask(client, submit(), headers={})
-    assert kinds(events) == ["a2ui", "status", "cards", "done"]
-    card = events[2][1]["cards"][0]
+    assert kinds(events) == ["a2ui", "status", "text", "cards", "done"]
+    card = events[3][1]["cards"][0]
     assert card["headline"] == card["thesis"]["summary"] and card["tags"] == []
-    assert events[3][1]["detail"]["retriever"] == "keyword"
+    assert events[4][1]["detail"]["retriever"] == "keyword"
 
 
 def test_student_id_and_key_never_leave_the_server(tmp_path):
@@ -142,7 +144,7 @@ def test_student_id_and_key_never_leave_the_server(tmp_path):
     logged = "\n".join(app.state.ask_context.turn_log.read_lines("turns.jsonl"))
     for text in (raw, logged, "\n".join(engine.seen_prompts)):
         assert FAKE_STUDENT_ID not in text and KEY["X-Api-Key"] not in text
-    restricted = events[2][1]["cards"][1]["thesis"]
+    restricted = events[3][1]["cards"][1]["thesis"]
     assert restricted["folder_url"] is None and restricted["paper_url"] is None
     assert json.loads(logged.splitlines()[-1])["entry"]["form_input"] == "画像認識"
 

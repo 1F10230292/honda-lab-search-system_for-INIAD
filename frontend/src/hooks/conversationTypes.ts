@@ -1,6 +1,7 @@
 import type {SearchDetail, ThesisCard} from '../api/askTypes';
 
-export type UserItem = {id: string; role: 'user'; text: string};
+/** shown が false のものは、フォームや分野ボタンから送った内容（部品の側に残るので、吹き出しにはしない）。 */
+export type UserItem = {id: string; role: 'user'; text: string; shown: boolean};
 
 export type AssistantItem = {
   id: string;
@@ -9,6 +10,9 @@ export type AssistantItem = {
   texts: string[];
   surfaceIds: string[];
   cards: ThesisCard[];
+  /** 一覧の見出しに使う。探した言葉と、「あなたの質問」か分野名 */
+  question: string;
+  source: string;
   error: string;
   turnId: string;
   detail: SearchDetail | null;
@@ -31,6 +35,8 @@ export function emptyAssistant(): AssistantItem {
     texts: [],
     surfaceIds: [],
     cards: [],
+    question: '',
+    source: '',
     error: '',
     turnId: '',
     detail: null,
