@@ -1,0 +1,42 @@
+/* 「この論文について質問する」の窓 */
+.paper-chat[open] {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 16px);
+}
+
+.paper-chat .viewer__close {
+  align-self: flex-end;
+}
+
+.paper-chat .dialog__title {
+  font-size: 1rem;
+}
+
+.paper-chat__log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  clear: both;
+  margin: var(--space-3) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background: var(--grey-100);
+  overflow-y: auto;
+}
+
+.paper-chat__hint {
+  margin: 0;
+  color: var(--grey-700);
+}
+
+.paper-chat__figure {
+  align-self: flex-start;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--grey-300);
+  background: var(--white);
+}

@@ -1,28 +1,24 @@
-import type {AskEvent} from './askTypes';
-
-const EVENT_TYPES = new Set(['status', 'text', 'a2ui', 'cards', 'error', 'done']);
-
-/** 届いた文字をためて、区切り（空行）までそろったイベントだけを取り出す。 */
-export function createSseParser(): (chunk: string) => AskEvent[] {
+/**
+ * 届いた文字をためて、区切り（空行）までそろったイベントだけを取り出す。
+ * types に無い種類のイベントは、捨てる（知らない形のものを、画面に流さないため）。
+ */
+export function createSseParser<TEvent>(types: readonly string[]): (chunk: string) => TEvent[] {
   let buffer = '';
+  const known = new Set(types);
   return (chunk: string) => {
     buffer += chunk;
     const blocks = buffer.split('\n\n');
     buffer = blocks.pop() ?? '';
-    return blocks.map(parseBlock).filter((event): event is AskEvent => event !== null);
+    const events = blocks.map(block => parseBlock(block, known));
+    return events.filter(event => event !== null) as TEvent[];
   };
 }
 
-function parseBlock(block: string): AskEvent | null {
+function parseBlock(block: string, known: Set<string>): object | null {
   const dataLine = block.split('\n').find(line => line.startsWith('data: '));
   if (dataLine === undefined) return null;
   const parsed: unknown = JSON.parse(dataLine.slice('data: '.length));
-  if (!isAskEvent(parsed)) return null;
-  return parsed;
-}
-
-function isAskEvent(value: unknown): value is AskEvent {
-  if (typeof value !== 'object' || value === null) return false;
-  const type = (value as {type?: unknown}).type;
-  return typeof type === 'string' && EVENT_TYPES.has(type);
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const type = (parsed as {type?: unknown}).type;
+  return typeof type === 'string' && known.has(type) ? parsed : null;
 }

@@ -23,7 +23,7 @@ class PaperChatRequest(BaseModel):
 
 
 class Mark(BaseModel):
-    """回答の中の印が指す画像。number は、figure なら図・表の番号（0 から）、page ならページ（1 から）。"""
+    """回答の中の印が指す画像。number は、図・表なら 0 からの番号、ページなら 1 からの番号。"""
 
     kind: Literal["figure", "page"]
     number: int

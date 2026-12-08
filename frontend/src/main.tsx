@@ -10,6 +10,7 @@ import './styles/layout.css';
 import './styles/chat.css';
 import './styles/results.css';
 import './styles/student.css';
+import './styles/paperchat.css';
 
 const root = document.getElementById('root');
 if (root === null) throw new Error('#root が見つからない');

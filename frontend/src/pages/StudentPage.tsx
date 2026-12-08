@@ -4,6 +4,7 @@ import {downloadUrl} from '../api/paperApi';
 import {fetchConfig, sendEvent} from '../api/studentApi';
 import {ChatPane} from '../components/ChatPane';
 import {KeyDialog} from '../components/KeyDialog';
+import {PaperChatDialog} from '../components/PaperChatDialog';
 import {PaperViewer} from '../components/PaperViewer';
 import {ResultsPane} from '../components/ResultsPane';
 import {Button} from '../components/ui/Button';
@@ -16,6 +17,7 @@ export function StudentPage() {
   const chat = useConversation(key.apiKey, key.decided);
   const [examples, setExamples] = useState<string[]>([]);
   const [reading, setReading] = useState<ThesisCard | null>(null);
+  const [talking, setTalking] = useState<ThesisCard | null>(null);
 
   useEffect(() => {
     fetchConfig().then(config => setExamples(config.examples), () => setExamples([]));
@@ -31,6 +33,7 @@ export function StudentPage() {
     });
     if (card === undefined) return;
     if (kind === 'read') setReading(card);
+    if (kind === 'chat') setTalking(card);
     if (kind === 'download') window.location.assign(downloadUrl(card.thesis.id));
   };
 
@@ -56,10 +59,19 @@ export function StudentPage() {
           onSend={chat.sendMessage}
           onRate={record}
         />
-        <ResultsPane view={pickResults(chat.items)} canChat={false} onEvent={record} />
+        <ResultsPane view={pickResults(chat.items)} canChat={key.apiKey !== ''} onEvent={record} />
       </main>
       {reading !== null && (
         <PaperViewer thesisId={reading.thesis.id} title={reading.thesis.title} onClose={() => setReading(null)} />
+      )}
+      {talking !== null && (
+        <PaperChatDialog
+          thesisId={talking.thesis.id}
+          title={talking.thesis.title}
+          conversationId={chat.conversationId}
+          apiKey={key.apiKey}
+          onClose={() => setTalking(null)}
+        />
       )}
       {key.dialogOpen && (
         <KeyDialog canCancel={key.decided} onSave={key.save} onKeyless={key.useWithoutKey} onCancel={key.cancel} />
