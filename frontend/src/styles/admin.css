@@ -89,6 +89,43 @@
   gap: var(--space-2);
 }
 
+.pending__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pending__title {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+  color: var(--navy);
+}
+
+.pending__checks {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
+  border-radius: var(--radius);
+  background: var(--navy-pale);
+  color: var(--navy-dark);
+}
+
+.pending__body {
+  margin: var(--space-3) 0;
+}
+
+.pending__body dt {
+  font-size: 0.875rem;
+  color: var(--grey-700);
+}
+
+.pending__body dd {
+  margin: 0 0 var(--space-2);
+}
+
+.pending__url {
+  overflow-wrap: anywhere;
+}
+
 .build__heading {
   margin-top: var(--space-8);
 }

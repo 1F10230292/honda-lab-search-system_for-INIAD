@@ -6,6 +6,7 @@ import {Button} from '../ui/Button';
 import {BuildTab} from './BuildTab';
 import {DataTab} from './DataTab';
 import {IntakeTab} from './intake/IntakeTab';
+import {PendingTab} from './PendingTab';
 import {SettingsTab} from './SettingsTab';
 import {TodoList} from './TodoList';
 
@@ -14,6 +15,7 @@ const TABS = [
   {id: 'intake', label: '卒論を登録'},
   {id: 'data', label: 'データ'},
   {id: 'build', label: '要点・索引'},
+  {id: 'pending', label: '承認待ち'},
   {id: 'settings', label: '設定'},
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
@@ -59,6 +61,7 @@ export function AdminHome({session, font}: AdminHomeProps) {
         {tab === 'build' && (
           <BuildTab apiKey={session.apiKey} onAskKey={session.askKey} onChanged={reloadTodo} />
         )}
+        {tab === 'pending' && <PendingTab apiKey={session.apiKey} onChanged={reloadTodo} />}
         {tab === 'settings' && <SettingsTab font={font} onFont={session.changeFont} />}
       </main>
     </>

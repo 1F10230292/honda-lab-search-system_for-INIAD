@@ -12,6 +12,7 @@ from app.api import (
     admin_build,
     admin_data,
     admin_intake,
+    admin_review,
     admin_settings,
     paper_chat,
     papers,
@@ -39,6 +40,7 @@ from app.services.paper_batch import PaperBatchService
 from app.services.paper_chat_service import PaperChatContext
 from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry
+from app.services.review_service import ReviewService
 from app.services.search_session import Embedder
 
 
@@ -91,6 +93,7 @@ def create_app(
     app.state.intake = IntakeService(theses, registry)
     app.state.paper_batch = PaperBatchService(theses, registry)
     app.state.build = build = BuildService(ask_context)
+    app.state.review = ReviewService(theses)
     # 公開と同時に、要点と索引まで作るとき（F-A29）に、公開の処理から呼ばれる
     app.state.build_finisher = lambda api_key: lambda: build.run_after_publish(api_key)
     app.include_router(student.router)
@@ -99,6 +102,7 @@ def create_app(
     app.include_router(admin_data.router)
     app.include_router(admin_intake.router)
     app.include_router(admin_build.router)
+    app.include_router(admin_review.router)
     app.include_router(paper_chat.router)
     app.include_router(papers.router)
     mount_frontend(app)
