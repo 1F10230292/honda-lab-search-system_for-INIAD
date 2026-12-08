@@ -57,6 +57,46 @@
   color: var(--navy);
 }
 
+.todo {
+  margin-bottom: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.todo__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  color: var(--navy);
+}
+
+.todo__none {
+  margin: 0;
+  color: var(--grey-700);
+}
+
+.todo__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.build__heading {
+  margin-top: var(--space-8);
+}
+
+.build__job {
+  margin-top: var(--space-6);
+}
+
 @media (max-width: 800px) {
   .admin__notice,
   .admin__tabs {

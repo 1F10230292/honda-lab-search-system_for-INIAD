@@ -50,3 +50,7 @@ class AnswerEngine(Protocol):
     async def paper_chat(self, api_key: str, model_name: str, job: PaperChatJob) -> tuple[str, int]:
         """論文について答える。(回答の文, トークン数) を返す。"""
         ...
+
+    async def summarize(self, api_key: str, model_name: str, abstract: str) -> tuple[str, int]:
+        """アブストラクトから、カードに出す要点を書く。(要点, 使ったトークン数) を返す。"""
+        ...

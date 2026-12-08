@@ -1,25 +1,11 @@
-import {useState} from 'react';
-import type {FontSize} from '../api/adminTypes';
 import {AccountForm} from '../components/admin/AccountForm';
+import {AdminHome} from '../components/admin/AdminHome';
 import {AdminKeyDialog} from '../components/admin/AdminKeyDialog';
-import {DataTab} from '../components/admin/DataTab';
-import {IntakeTab} from '../components/admin/intake/IntakeTab';
 import {Button} from '../components/ui/Button';
 import {useAdminSession} from '../hooks/useAdminSession';
 
-const FONTS: FontSize[] = ['標準', '大', '特大'];
-
-/** 管理画面のタブ。中身は、できたものから足していく。 */
-const TABS = [
-  {id: 'intake', label: '卒論を登録'},
-  {id: 'data', label: 'データ'},
-  {id: 'settings', label: '設定'},
-] as const;
-type TabId = (typeof TABS)[number]['id'];
-
 export function AdminPage() {
   const session = useAdminSession();
-  const [tab, setTab] = useState<TabId>('data');
   const {me} = session;
 
   if (me === null) {
@@ -57,29 +43,7 @@ export function AdminPage() {
           通信は暗号化していません。同じ無線 LAN の中だけで使ってください。
         </p>
       )}
-      <nav className="admin__tabs" aria-label="管理画面の切り替え">
-        {TABS.map(item => (
-          <Button key={item.id} aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>
-            {item.label}
-          </Button>
-        ))}
-      </nav>
-      <main className="admin__main">
-        {tab === 'intake' && <IntakeTab apiKey={session.apiKey} />}
-        {tab === 'data' && <DataTab />}
-        {tab === 'settings' && (
-          <section aria-label="文字の大きさ">
-            <h2 className="admin__heading">文字の大きさ</h2>
-            <div className="dialog__actions" role="group" aria-label="文字の大きさ">
-              {FONTS.map(font => (
-                <Button key={font} aria-pressed={me.font === font} onClick={() => session.changeFont(font)}>
-                  {font}
-                </Button>
-              ))}
-            </div>
-          </section>
-        )}
-      </main>
+      <AdminHome session={session} font={me.font} />
       {session.keyDialogOpen && <AdminKeyDialog onSave={session.saveKey} onLater={session.skipKey} />}
     </div>
   );

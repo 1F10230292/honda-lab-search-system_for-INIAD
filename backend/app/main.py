@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from app.agents.engine import PydanticAiEngine
 from app.api import (
     admin_auth,
+    admin_build,
     admin_data,
     admin_intake,
     admin_settings,
@@ -31,6 +32,7 @@ from app.services.admin_auth import AdminAuth
 from app.services.admin_theses import AdminTheses
 from app.services.answer_engine import AnswerEngine
 from app.services.ask_context import AskContext
+from app.services.build_service import BuildService
 from app.services.intake_service import IntakeService
 from app.services.page_renderer import PageRenderer
 from app.services.paper_batch import PaperBatchService
@@ -88,11 +90,15 @@ def create_app(
     app.state.admin_theses = AdminTheses(theses, registry)
     app.state.intake = IntakeService(theses, registry)
     app.state.paper_batch = PaperBatchService(theses, registry)
+    app.state.build = build = BuildService(ask_context)
+    # 公開と同時に、要点と索引まで作るとき（F-A29）に、公開の処理から呼ばれる
+    app.state.build_finisher = lambda api_key: lambda: build.run_after_publish(api_key)
     app.include_router(student.router)
     app.include_router(admin_auth.router)
     app.include_router(admin_settings.router)
     app.include_router(admin_data.router)
     app.include_router(admin_intake.router)
+    app.include_router(admin_build.router)
     app.include_router(paper_chat.router)
     app.include_router(papers.router)
     mount_frontend(app)

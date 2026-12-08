@@ -8,6 +8,7 @@ from app.agents.field_grouping import group_into_fields
 from app.agents.model_factory import build_model
 from app.agents.paper_chat_agent import run_paper_chat
 from app.agents.search_agent import run_search_agent
+from app.agents.summary_agent import write_summary
 from app.schemas.answer import Grouping
 from app.schemas.thesis import PublicThesis
 from app.services.answer_engine import AgentResult, PaperChatJob, SearchFunction
@@ -32,3 +33,6 @@ class PydanticAiEngine:
 
     async def paper_chat(self, api_key: str, model_name: str, job: PaperChatJob) -> tuple[str, int]:
         return await run_paper_chat(self._build(api_key, model_name), job)
+
+    async def summarize(self, api_key: str, model_name: str, abstract: str) -> tuple[str, int]:
+        return await write_summary(self._build(api_key, model_name), abstract)
