@@ -45,13 +45,6 @@
   background: var(--white);
 }
 
-.a2ui-block__label {
-  font-size: 0.75rem;
-  line-height: 1;
-  letter-spacing: 0.05em;
-  color: var(--grey-500);
-}
-
 .entry-form {
   display: flex;
   flex-direction: column;

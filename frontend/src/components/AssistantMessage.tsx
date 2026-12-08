@@ -26,7 +26,6 @@ export function AssistantMessage({item, processor, onRate}: AssistantMessageProp
         if (surface === undefined) return null;
         return (
           <div key={surfaceId} className="a2ui-block">
-            <span className="a2ui-block__label">A2UI</span>
             <A2uiSurface surface={surface} />
           </div>
         );
