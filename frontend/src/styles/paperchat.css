@@ -88,12 +88,13 @@
 }
 
 .paper-marker--quote {
-  background: rgb(31 58 95 / 22%);
+  /* マーカーだけは、薄い赤（紺と灰色の決まりの例外） */
+  background: rgb(224 72 72 / 26%);
   mix-blend-mode: multiply;
 }
 
 .paper-marker--figure {
-  border: 3px solid var(--navy);
+  border: 3px solid rgb(224 72 72 / 65%);
   border-radius: var(--radius);
 }
 
