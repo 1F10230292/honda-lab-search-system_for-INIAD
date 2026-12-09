@@ -46,7 +46,7 @@
   margin: 0;
   font-size: 1.125rem;
   line-height: 1.5;
-  color: var(--navy);
+  color: var(--grey-900);
 }
 
 .result__meta {

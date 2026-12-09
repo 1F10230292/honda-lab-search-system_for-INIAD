@@ -36,6 +36,7 @@
   padding: 0;
   border-color: transparent;
   background: none;
+  color: var(--blue);
   font-size: 0.875rem;
 }
 
