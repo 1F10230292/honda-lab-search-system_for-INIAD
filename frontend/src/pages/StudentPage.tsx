@@ -11,6 +11,7 @@ import {Button} from '../components/ui/Button';
 import {useApiKey} from '../hooks/useApiKey';
 import {useConversation} from '../hooks/useConversation';
 import {pickResults} from '../hooks/resultsView';
+import {useResultsBackground} from '../hooks/useResultsBackground';
 
 const NO_CONFIG: ConfigResponse = {examples: [], stored_key_available: false};
 
@@ -21,6 +22,7 @@ export function StudentPage() {
   const chat = useConversation(key.choice);
   const [reading, setReading] = useState<ThesisCard | null>(null);
   const [talking, setTalking] = useState<ThesisCard | null>(null);
+  const look = useResultsBackground();
 
   useEffect(() => {
     fetchConfig().then(setConfig, () => setConfig(NO_CONFIG));
@@ -45,6 +47,9 @@ export function StudentPage() {
       <header className="page__header">
         <h1 className="page__title">ラボ論文検索</h1>
         <div className="page__tools">
+          <Button variant="text" onClick={look.toggle}>
+            {look.background === 'grey' ? '背景を薄い青にする' : '背景を薄い灰色にする'}
+          </Button>
           <Button variant="text" onClick={chat.reset} disabled={chat.busy}>
             新しい相談
           </Button>

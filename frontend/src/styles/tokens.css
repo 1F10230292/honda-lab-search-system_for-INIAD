@@ -11,7 +11,7 @@
   --grey-300: #c9ced6;
   --grey-100: #f3f4f6;
   --white: #ffffff;
-  /* 論文の一覧の背景。薄い灰色は #eef0f3、薄い青は #e8edf4（ここを書きかえると切り替わる） */
+  /* 論文の一覧の背景。画面の「背景」ボタンで、薄い灰色と薄い青を切り替えられる */
   --results-bg: #eef0f3;
   --radius: 4px;
   --font: 'Noto Sans JP', sans-serif;
@@ -21,6 +21,10 @@
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
+}
+
+:root[data-results-bg='blue'] {
+  --results-bg: #e8edf4;
 }
 
 * {
