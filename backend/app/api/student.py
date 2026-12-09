@@ -23,7 +23,6 @@ router = APIRouter(prefix="/api")
 
 EXAMPLE_QUESTIONS = [
     "画像認識を使った卒論はありますか？",
-    "チャットボットを作った研究を知りたい",
     "機械学習で予測をした卒論は？",
 ]
 
