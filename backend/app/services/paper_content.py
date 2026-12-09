@@ -6,16 +6,21 @@ import pymupdf
 
 from app.services.figure_labels import caption_label, labels_in, normalize
 from app.services.figure_matching import Box, Placed, group_rows, match
+from app.services.formula_finder import find_formulas
 
 MAX_PAGES = 200
 MAX_CHARS = 120_000  # AI に渡す本文の上限。超えた分は、うしろを切る
 MAX_FIGURES = 80
+MAX_FORMULAS = 40
 MIN_IMAGE_WIDTH, MIN_IMAGE_HEIGHT = 40, 30
 
 
 @dataclass(frozen=True)
 class Figure:
-    """図・表 1 つ。box が None のものは、画像の場所が分からなかったもの。"""
+    """図・表・数式 1 つ。box が None のものは、画像の場所が分からなかったもの。
+
+    数式は、名前が「数式1」で、見出しの場所（cap_box）と画像の場所（box）が同じ。
+    """
 
     labels: tuple[str, ...]  # 横に並んだ図は、1 つの見出しに「図2 … 図3 …」と入っている
     caption: str
@@ -51,6 +56,7 @@ class _Scan:
     sizes: list[tuple[float, float]] = field(default_factory=list)
     captions: list[_Caption] = field(default_factory=list)
     rows: list[Placed] = field(default_factory=list)
+    formulas: list[Figure] = field(default_factory=list)
     mentioned: dict[str, list[int]] = field(default_factory=dict)
     chars: int = 0
     truncated: bool = False
@@ -83,6 +89,7 @@ def extract_content(path: str) -> PaperContent:
             )
         )
     missing = {name: sorted(set(at)) for name, at in scan.mentioned.items() if name not in seen}
+    figures += scan.formulas
     return PaperContent(
         tuple(scan.pages), tuple(scan.sizes), tuple(figures), missing, scan.truncated
     )
@@ -106,6 +113,7 @@ def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
         and info["bbox"][3] - info["bbox"][1] > MIN_IMAGE_HEIGHT
     ]
     scan.rows += [(index, *row) for row in group_rows(images)]
+    _scan_formulas(scan, index, page)
     for block in blocks:
         label = caption_label(block[4])
         if label is None or len(scan.captions) >= MAX_FIGURES:
@@ -115,3 +123,10 @@ def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
         caption = " ".join(normalize(block[4]).split())[:200]
         placed: Placed = (index, block[0], block[1], block[2], block[3])
         scan.captions.append(_Caption(label, labels, caption, placed))
+
+
+def _scan_formulas(scan: _Scan, index: int, page: pymupdf.Page) -> None:
+    for formula in find_formulas(page)[: MAX_FORMULAS - len(scan.formulas)]:
+        name = f"数式{len(scan.formulas) + 1}"
+        note = f"「{formula.before}」の次にある式: {formula.text}"
+        scan.formulas.append(Figure((name,), note, index, formula.box, index, formula.box))

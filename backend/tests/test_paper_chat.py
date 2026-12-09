@@ -152,3 +152,47 @@ def test_paper_chat_needs_key_and_a_servable_paper(setup):
     assert chat(client, restricted.id).status_code == 404
     assert chat(client, "T999").status_code == 404
     assert client.get(f"/api/papers/{restricted.id}/figures/0").status_code == 404
+
+
+class _FakePage:
+    """数式用の文字で書かれた行がある、作り物のページ。"""
+
+    def __init__(self, lines):
+        self._lines = lines
+
+    def get_text(self, kind):
+        lines = [
+            {"bbox": box, "spans": [{"text": text, "font": font}]}
+            for text, font, box in self._lines
+        ]
+        return {"blocks": [{"type": 0, "lines": lines}]}
+
+
+def test_formula_lines_are_found_and_joined():
+    from app.services.formula_finder import find_formulas
+
+    page = _FakePage(
+        [
+            ("The loss is defined as", "Times", (72, 100, 300, 112)),
+            ("L = a + b", "CambriaMath", (150, 120, 260, 134)),
+            ("2 n", "CambriaMath", (190, 136, 220, 148)),  # 分数の下の段
+            ("where a is the error.", "Times", (72, 170, 300, 182)),
+            ("y = f(x)", "CMMI10", (150, 300, 240, 312)),
+            ("x", "CambriaMath", (80, 400, 86, 410)),  # 短すぎるものは数式にしない
+        ]
+    )
+    first, second = find_formulas(page)
+    assert first.before == "The loss is defined as" and first.text == "L = a + b 2 n"
+    assert first.box[1] < 120 and first.box[3] > 148
+    assert second.before == "where a is the error."
+
+
+def test_formula_can_be_shown_with_a_mark():
+    from app.services.paper_chat_text import paper_material, resolve_marks
+    from app.services.paper_content import Figure, PaperContent
+
+    box = (100.0, 100.0, 300.0, 140.0)
+    formula = Figure(("数式1",), "「損失は」の次にある式: L = a + b", 0, box, 0, box)
+    content = PaperContent(("text",), ((595.0, 842.0),), (formula,), {}, False)
+    assert "数式の一覧" in paper_material("t", content)
+    assert resolve_marks("次の式です。\n[[数式1]]", content)["[[数式1]]"].number == 0

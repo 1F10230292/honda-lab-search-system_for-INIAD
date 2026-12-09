@@ -71,7 +71,7 @@ def _from_mark(raw: str, mark: Mark, content: PaperContent) -> Highlight:
 
 def _figure_boxes(figure: Figure) -> tuple[int, list[Box]]:
     """図・表のあるページと、囲む場所。画像の場所が分からないときは、見出しを囲む。"""
-    if figure.box is None:
+    if figure.box is None or figure.box == figure.cap_box:  # 数式は、場所が 1 つだけ
         return figure.cap_page, [figure.cap_box]
     if figure.cap_page == figure.page:
         return figure.page, [figure.box, figure.cap_box]

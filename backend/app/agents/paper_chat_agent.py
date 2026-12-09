@@ -28,7 +28,7 @@ async def view_figures(
     """論文の図・表の画像を見る。図やグラフの形、表のマスの中身を確かめるときに使う。
 
     Args:
-        labels: 見たい図・表の名前（例: 図1, 表2）。「図・表の一覧」にあるもの。
+        labels: 見たい図・表・数式の名前（例: 図1, 表2, 数式1）。一覧にあるもの。
         pages: ページ全体を見たいときの、ページの番号（1 から）。
     """
     viewed = await ctx.deps.view(labels or [], pages or [])

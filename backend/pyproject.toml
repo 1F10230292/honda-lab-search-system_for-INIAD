@@ -35,7 +35,7 @@ warn_return_any = false
 
 # PyMuPDF には型の情報が無い
 [[tool.mypy.overrides]]
-module = ["app.services.pdf_check", "app.services.page_renderer", "app.services.paper_content", "app.services.figure_image", "app.services.paper_matching", "app.services.quote_locator"]
+module = ["app.services.pdf_check", "app.services.page_renderer", "app.services.paper_content", "app.services.figure_image", "app.services.paper_matching", "app.services.quote_locator", "app.services.formula_finder"]
 disallow_untyped_calls = false
 
 [tool.pytest.ini_options]
