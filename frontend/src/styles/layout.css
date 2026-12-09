@@ -41,7 +41,7 @@
   order: 2;
   min-height: 0;
   border-left: 1px solid var(--grey-300);
-  background: var(--grey-100);
+  background: var(--white);
 }
 
 .chat__log {
@@ -57,7 +57,7 @@
 .chat__composer {
   padding: var(--space-3) var(--space-6) var(--space-4);
   border-top: 1px solid var(--grey-300);
-  background: var(--grey-100);
+  background: var(--white);
 }
 
 .results {
@@ -65,7 +65,7 @@
   min-width: 0;
   padding: var(--space-6) var(--space-8);
   overflow-y: auto;
-  background: var(--white);
+  background: var(--results-bg);
 }
 
 @media (max-width: 800px) {

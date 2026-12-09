@@ -1,4 +1,4 @@
-/* 一覧の側：見出しと、線で区切った論文の並び */
+/* 一覧の側：見出しと、色の付いた背景に並べた白いカード */
 .results--empty {
   display: flex;
   align-items: center;
@@ -29,6 +29,9 @@
 }
 
 .results__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin: 0 0 var(--space-4);
   padding: 0;
   list-style: none;
@@ -38,8 +41,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--grey-300);
+  padding: var(--space-4);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius);
+  background: var(--white);
 }
 
 .result__title {

@@ -30,7 +30,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-left: 4px solid var(--navy);
-  background: var(--white);
+  background: var(--grey-100);
   font-weight: 700;
 }
 
