@@ -3,7 +3,6 @@ import {useEffect, useRef, useState} from 'react';
 import type {KeyChoice} from '../api/postSse';
 import {currentFocus, type Picked} from '../hooks/paperFocus';
 import {usePaperChat} from '../hooks/usePaperChat';
-import {useSeenOnce} from '../hooks/useSeenOnce';
 import {Composer} from './Composer';
 import {PaperChatLineView} from './PaperChatLineView';
 import {PaperPages} from './PaperPages';
@@ -27,9 +26,10 @@ export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onC
   const chat = usePaperChat(thesisId, conversationId, keyChoice);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [paperShown, setPaperShown] = useState(true);
-  const tip = useSeenOnce('paper-hide-tip');
+  // 吹き出しは、この窓を開くたびに出す（ボタンを使うか、× で閉じるまで）
+  const [tipShown, setTipShown] = useState(true);
   const togglePaper = () => {
-    tip.markSeen();
+    setTipShown(false);
     setPaperShown(shown => !shown);
   };
   const bottom = useRef<HTMLDivElement>(null);
@@ -46,15 +46,15 @@ export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onC
   return (
     <Dialog title={`この論文について質問する：${title}`} className="paper-talk" onClose={onClose}>
       <div className="paper-talk__tools">
-        {!tip.seen && (
+        {tipShown && (
           <p id="paper-hide-tip" className="paper-talk__tip" role="note">
             論文を隠すと、チャットを大きくできます
-            <button type="button" className="paper-talk__tip-close" aria-label="案内を閉じる" onClick={tip.markSeen}>
+            <button type="button" className="paper-talk__tip-close" aria-label="案内を閉じる" onClick={() => setTipShown(false)}>
               <X size={14} aria-hidden />
             </button>
           </p>
         )}
-        <Button onClick={togglePaper} aria-describedby={tip.seen ? undefined : 'paper-hide-tip'}>
+        <Button onClick={togglePaper} aria-describedby={tipShown ? 'paper-hide-tip' : undefined}>
           {paperShown ? <PanelLeftClose size={16} aria-hidden /> : <PanelLeftOpen size={16} aria-hidden />}
           {paperShown ? '論文を隠す' : '論文を表示する'}
         </Button>
