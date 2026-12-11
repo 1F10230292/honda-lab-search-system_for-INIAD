@@ -12,14 +12,28 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-6);
-  border-bottom: 1px solid var(--grey-300);
-  background: var(--white);
+  background: var(--navy);
+  color: var(--white);
 }
 
 .page__title {
   margin: 0;
   font-size: 1.125rem;
   color: var(--navy);
+}
+
+/* ヘッダーは紺の帯。上の文字と、文字だけのボタンは白 */
+.page__header .page__title,
+.page__header .button--text {
+  color: var(--white);
+}
+
+.page__header .button.button--text:disabled {
+  color: rgb(255 255 255 / 55%);
+}
+
+.page__header :focus-visible {
+  outline-color: var(--white);
 }
 
 .page__tools {
