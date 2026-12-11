@@ -55,7 +55,7 @@ export function ChatPane({items, busy, examples, onSend, onRate}: ChatPaneProps)
       <div className="chat__composer">
         <Composer
           disabled={busy}
-          placeholder={started ? '続けて質問する…' : '例：口コミサイトをスクレイピングして感情分析したい'}
+          placeholder={started ? '続けて質問する…' : '例：画像認識を使った研究を知りたい'}
           onSend={onSend}
         />
       </div>
