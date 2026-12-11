@@ -12,7 +12,7 @@ from app.schemas.thesis import ThesisRecord
 from app.services.page_renderer import PageRenderer
 from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry, download_name
-from app.services.pdf_check import PaperError, check_pdf
+from app.services.pdf_check import PaperError
 
 router = APIRouter(prefix="/api/papers")
 NOT_SERVABLE = "この論文は表示できません。"
@@ -45,25 +45,25 @@ def _servable(registry: PaperRegistry, thesis_id: str) -> tuple[ThesisRecord, Fi
     return found
 
 
-def _page_count(registry: PaperRegistry, thesis_id: str) -> int:
+def _page_count(registry: PaperRegistry, thesis_id: str, stamp: FileStamp) -> int:
     try:
-        return check_pdf(registry.files.path(thesis_id).read_bytes())
+        return registry.page_count(thesis_id, stamp)
     except (PaperError, OSError) as error:
         raise HTTPException(status_code=404, detail=NOT_SERVABLE) from error
 
 
 @router.get("/{thesis_id}")
 async def paper_info(thesis_id: str, registry: Registry) -> PaperInfo:
-    thesis, _ = _servable(registry, thesis_id)
+    thesis, stamp = _servable(registry, thesis_id)
     return PaperInfo(
-        thesis_id=thesis.id, title=thesis.title, pages=_page_count(registry, thesis.id)
+        thesis_id=thesis.id, title=thesis.title, pages=_page_count(registry, thesis.id, stamp)
     )
 
 
 @router.get("/{thesis_id}/pages/{page}")
 async def paper_page(thesis_id: str, page: int, registry: Registry, renderer: Renderer) -> Response:
     thesis, stamp = _servable(registry, thesis_id)
-    if not 1 <= page <= _page_count(registry, thesis.id):
+    if not 1 <= page <= _page_count(registry, thesis.id, stamp):
         raise HTTPException(status_code=404, detail="そのページはありません。")
     key = (thesis.id, stamp.modified_ns, stamp.size, page - 1)
     image, media_type = await renderer.page_image(registry.files.path(thesis.id), key)
@@ -75,8 +75,8 @@ async def paper_page(thesis_id: str, page: int, registry: Registry, renderer: Re
 async def paper_text(
     thesis_id: str, page: int, registry: Registry, renderer: Renderer
 ) -> PaperText:
-    thesis, _ = _servable(registry, thesis_id)
-    if not 1 <= page <= _page_count(registry, thesis.id):
+    thesis, stamp = _servable(registry, thesis_id)
+    if not 1 <= page <= _page_count(registry, thesis.id, stamp):
         raise HTTPException(status_code=404, detail="そのページはありません。")
     text = await renderer.page_text(registry.files.path(thesis.id), page - 1)
     return PaperText(page=page, text=text)

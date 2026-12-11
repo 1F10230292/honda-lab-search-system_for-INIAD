@@ -43,7 +43,8 @@ class Database:
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
         """1 回の作業ごとに開いて閉じる。終わりに自動でコミットする（失敗したら戻す）。"""
-        self._path.parent.mkdir(parents=True, exist_ok=True)
+        if not self._ready:
+            self._path.parent.mkdir(parents=True, exist_ok=True)
         connection = sqlite3.connect(self._path)
         connection.row_factory = sqlite3.Row
         try:

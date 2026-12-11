@@ -71,7 +71,8 @@ def find_formulas(page: pymupdf.Page) -> list[Formula]:
 
 
 def _lines(page: pymupdf.Page) -> list[dict[str, Any]]:
-    blocks = page.get_text("dict")["blocks"]
+    # 文字だけを取り出す（何も言わないと、ページの中の画像のデータまで取り出して遅い）
+    blocks = page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]
     return [line for block in blocks if block["type"] == 0 for line in block["lines"]]
 
 

@@ -16,6 +16,7 @@ from app.services.pdf_check import check_pdf
 
 BINDING_PREFIX = "paper:"
 SALT_KEY = "paper_salt"
+MAX_PAGE_COUNTS = 2000
 UNSAFE_NAME_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
@@ -26,6 +27,10 @@ class PaperRegistry:
         self._files = files
         self._theses = theses
         self._settings = settings
+        self._salt = ""  # 1 回決めたら変わらないので、読むのは最初だけ
+        # ページ数 {(番号, ファイルの目印): ページ数}。
+        # ページを 1 枚出すたびに、PDF 全体を読み直さないために覚える
+        self._page_counts: dict[tuple[str, FileStamp], int] = {}
 
     @property
     def files(self) -> PaperFiles:
@@ -62,16 +67,27 @@ class PaperRegistry:
             return None
         return (thesis, stamp) if self.is_bound(thesis) else None
 
+    def page_count(self, thesis_id: str, stamp: FileStamp) -> int:
+        """ページ数。ファイルが差し替えられたら（目印が変わったら）、数え直す。"""
+        key = (thesis_id, stamp)
+        if key not in self._page_counts:
+            if len(self._page_counts) >= MAX_PAGE_COUNTS:
+                self._page_counts.clear()
+            self._page_counts[key] = check_pdf(self._files.path(thesis_id).read_bytes())
+        return self._page_counts[key]
+
     def orphan_ids(self) -> list[str]:
         """卒論が登録されていない番号の論文ファイル。"""
         known = {thesis.id for thesis in self._theses.list_by_status(None)}
         return [thesis_id for thesis_id in self._files.stored_ids() if thesis_id not in known]
 
     def _fingerprint(self, thesis: ThesisRecord) -> str:
-        salt = self._settings.get(SALT_KEY)
-        if not salt:
-            salt = secrets.token_hex(16)
-            self._settings.set(SALT_KEY, salt)
+        if not self._salt:
+            self._salt = self._settings.get(SALT_KEY)
+        if not self._salt:
+            self._salt = secrets.token_hex(16)
+            self._settings.set(SALT_KEY, self._salt)
+        salt = self._salt
         # 学籍番号そのものは残さず、戻せない符号にする
         code = hashlib.sha256(f"{salt}|{thesis.student_id}".encode()).hexdigest()[:32]
         return f"{thesis.created_at}|{code}"

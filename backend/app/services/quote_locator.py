@@ -14,6 +14,7 @@ MIN_QUOTE_CHARS = 6
 HEAD_CHARS = 14  # 全体が見つからないときは、先頭のこの文字数だけで探す
 Found = tuple[int, list[Box]]  # (ページ（0 から）, ページに対する割合の四角)
 _Char = tuple[str, Box, tuple[int, int]]  # (文字, 場所, どの行か)
+_PageText = tuple[str, list[_Char]]  # (つなげた文字, 1 文字ずつの場所)。探すたびに作り直さない
 
 
 def squash(text: str) -> str:
@@ -24,11 +25,12 @@ def squash(text: str) -> str:
 def locate_quotes(path: str, wanted: list[tuple[int, str]]) -> list[Found | None]:
     """wanted は (AI が言ったページ（0 から）, 写した文)。見つからなければ None。"""
     with pymupdf.open(path) as document:
-        pages: dict[int, list[_Char]] = {}
+        pages: dict[int, _PageText] = {}
 
-        def chars_of(index: int) -> list[_Char]:
+        def chars_of(index: int) -> _PageText:
             if index not in pages:
-                pages[index] = _page_chars(document[index])
+                chars = _page_chars(document[index])
+                pages[index] = ("".join(char[0] for char in chars), chars)
             return pages[index]
 
         results: list[Found | None] = []
@@ -54,7 +56,9 @@ def locate_quotes(path: str, wanted: list[tuple[int, str]]) -> list[Found | None
 
 def _page_chars(page: pymupdf.Page) -> list[_Char]:
     chars: list[_Char] = []
-    for block_no, block in enumerate(page.get_text("rawdict")["blocks"]):
+    # 文字だけを取り出す（何も言わないと、ページの中の画像のデータまで取り出して遅い）
+    blocks = page.get_text("rawdict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]
+    for block_no, block in enumerate(blocks):
         for line_no, line in enumerate(block.get("lines", [])):
             for span in line["spans"]:
                 for char in span["chars"]:
@@ -63,10 +67,10 @@ def _page_chars(page: pymupdf.Page) -> list[_Char]:
     return chars
 
 
-def _find(chars: list[_Char], needle: str, head_only: bool) -> list[Box]:
+def _find(page: _PageText, needle: str, head_only: bool) -> list[Box]:
     if len(needle) < MIN_QUOTE_CHARS or (head_only and len(needle) <= HEAD_CHARS):
         return []
-    text = "".join(char[0] for char in chars)
+    text, chars = page
     at = text.find(needle[:HEAD_CHARS] if head_only else needle)
     if at < 0:
         return []

@@ -160,7 +160,7 @@ class _FakePage:
     def __init__(self, lines):
         self._lines = lines
 
-    def get_text(self, kind):
+    def get_text(self, kind, flags=0):
         lines = [
             {"bbox": box, "spans": [{"text": text, "font": font}]}
             for text, font, box in self._lines
