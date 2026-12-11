@@ -1,8 +1,9 @@
-import {X} from 'lucide-react';
+import {PanelLeftClose, PanelLeftOpen, X} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import type {KeyChoice} from '../api/postSse';
 import {currentFocus, type Picked} from '../hooks/paperFocus';
 import {usePaperChat} from '../hooks/usePaperChat';
+import {useSeenOnce} from '../hooks/useSeenOnce';
 import {Composer} from './Composer';
 import {PaperChatLineView} from './PaperChatLineView';
 import {PaperPages} from './PaperPages';
@@ -20,10 +21,17 @@ type PaperChatDialogProps = {
 /**
  * 1 つの論文について、AI と話す窓。左に論文、右に会話。
  * AI が根拠にした文・図・表は、左の論文の上にマーカーで示す。
+ * 論文は隠せる（隠すと、会話が窓いっぱいに広がる）。
  */
 export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onClose}: PaperChatDialogProps) {
   const chat = usePaperChat(thesisId, conversationId, keyChoice);
   const [picked, setPicked] = useState<Picked | null>(null);
+  const [paperShown, setPaperShown] = useState(true);
+  const tip = useSeenOnce('paper-hide-tip');
+  const togglePaper = () => {
+    tip.markSeen();
+    setPaperShown(shown => !shown);
+  };
   const bottom = useRef<HTMLDivElement>(null);
   useEffect(() => {
     bottom.current?.scrollIntoView({block: 'nearest'});
@@ -37,11 +45,26 @@ export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onC
 
   return (
     <Dialog title={`この論文について質問する：${title}`} className="paper-talk" onClose={onClose}>
-      <Button className="paper-talk__close" onClick={onClose}>
-        <X size={16} aria-hidden /> 閉じる
-      </Button>
-      <div className="paper-talk__body">
-        <section className="paper-talk__paper" aria-label="論文">
+      <div className="paper-talk__tools">
+        {!tip.seen && (
+          <p id="paper-hide-tip" className="paper-talk__tip" role="note">
+            論文を隠すと、チャットを大きくできます
+            <button type="button" className="paper-talk__tip-close" aria-label="案内を閉じる" onClick={tip.markSeen}>
+              <X size={14} aria-hidden />
+            </button>
+          </p>
+        )}
+        <Button onClick={togglePaper} aria-describedby={tip.seen ? undefined : 'paper-hide-tip'}>
+          {paperShown ? <PanelLeftClose size={16} aria-hidden /> : <PanelLeftOpen size={16} aria-hidden />}
+          {paperShown ? '論文を隠す' : '論文を表示する'}
+        </Button>
+        <Button onClick={onClose}>
+          <X size={16} aria-hidden /> 閉じる
+        </Button>
+      </div>
+      <div className={paperShown ? 'paper-talk__body' : 'paper-talk__body paper-talk__body--chat-only'}>
+        {/* 隠している間も、読み込んだページと見ていた場所は残す */}
+        <section className="paper-talk__paper" aria-label="論文" hidden={!paperShown}>
           <PaperPages thesisId={thesisId} focus={currentFocus(chat.lines, picked)} />
         </section>
         <section className="paper-talk__chat" aria-label="会話">
@@ -57,7 +80,11 @@ export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onC
                 key={line.id}
                 line={line}
                 thesisId={thesisId}
-                onShow={index => setPicked(old => ({lineId: line.id, index, tick: (old?.tick ?? 0) + 1}))}
+                onShow={index => {
+                  // 論文を隠していても、「論文で見る」を押したら出す
+                  setPaperShown(true);
+                  setPicked(old => ({lineId: line.id, index, tick: (old?.tick ?? 0) + 1}));
+                }}
               />
             ))}
             <div ref={bottom} />

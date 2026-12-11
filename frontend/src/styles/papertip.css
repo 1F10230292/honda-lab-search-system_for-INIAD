@@ -1,0 +1,42 @@
+/* 最初だけ出す吹き出し。「論文を隠す」ボタンの下に出し、上向きの三角でボタンを指す。
+   窓からはみ出さないよう、右はしをそろえる */
+.paper-talk__tip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--white);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.paper-talk__tip::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 172px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--navy);
+}
+
+.paper-talk__tip-close {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--white);
+  cursor: pointer;
+}
+
+.paper-talk__tip-close:focus-visible {
+  outline-color: var(--white);
+}

@@ -12,6 +12,7 @@ import './styles/chat.css';
 import './styles/results.css';
 import './styles/student.css';
 import './styles/paperchat.css';
+import './styles/papertip.css';
 import './styles/admin.css';
 import './styles/admindata.css';
 import './styles/intake.css';
