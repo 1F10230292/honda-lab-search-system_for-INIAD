@@ -2,6 +2,11 @@
 .env
 *.key
 backend/data/
+# 利用者のアカウント（ID・パスワード）と履歴は、データベースに入る。置き場所を変えても上げない
+*.db
+*.db-*
+*.sqlite*
+*.jsonl
 backend/.venv/
 backend/.mypy_cache/
 backend/.ruff_cache/
