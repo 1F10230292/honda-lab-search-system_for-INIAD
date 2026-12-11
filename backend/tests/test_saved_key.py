@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from app.config import DataPaths
 from app.main import create_app
 from tests.fake_ai import RecordingEngine, fake_embedder, scripted_engine
+from tests.student_login import sign_in
 
 SAVED = "saved-key-for-test"
 
@@ -25,7 +26,7 @@ def make_client(tmp_path, shared: bool, host: str):
     app = create_app(
         DataPaths(tmp_path), engine, fake_embedder, saved_key=lambda: SAVED, shared=shared
     )
-    return TestClient(app, client=(host, 50000)), keys
+    return sign_in(TestClient(app, client=(host, 50000))), keys
 
 
 def ask(client, headers=None):

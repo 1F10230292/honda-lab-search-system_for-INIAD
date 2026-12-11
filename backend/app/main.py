@@ -8,6 +8,7 @@ from fastapi import FastAPI
 
 from app.agents.engine import PydanticAiEngine
 from app.api import (
+    account,
     admin_auth,
     admin_build,
     admin_data,
@@ -16,6 +17,8 @@ from app.api import (
     admin_review,
     admin_settings,
     admin_usage,
+    admin_users,
+    history,
     paper_chat,
     papers,
     student,
@@ -24,20 +27,24 @@ from app.api.response_headers import add_response_headers
 from app.api.security import SavedKeyPolicy
 from app.api.static_files import mount_frontend
 from app.config import DataPaths, default_paths, shared_mode
+from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.database import Database
 from app.repositories.embedding_client import embed_texts
 from app.repositories.model_catalog import list_models
+from app.repositories.paper_chat_repository import PaperChatRepository
 from app.repositories.paper_files import PaperFiles
 from app.repositories.saved_key import load_saved_key
 from app.repositories.settings_repository import SettingsRepository
 from app.repositories.thesis_repository import ThesisRepository
 from app.repositories.turn_log import TurnLog
+from app.repositories.user_repository import UserRepository
 from app.repositories.vector_index import VectorIndexStore
 from app.services.admin_auth import AdminAuth
 from app.services.admin_theses import AdminTheses
 from app.services.answer_engine import AnswerEngine
 from app.services.ask_context import AskContext
 from app.services.build_service import BuildService
+from app.services.history_service import HistoryService
 from app.services.intake_service import IntakeService
 from app.services.page_renderer import PageRenderer
 from app.services.paper_batch import PaperBatchService
@@ -46,6 +53,7 @@ from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry
 from app.services.review_service import ReviewService
 from app.services.search_session import Embedder
+from app.services.student_auth import StudentAuth
 from app.services.usage_service import UsageService
 
 
@@ -94,6 +102,10 @@ def create_app(
     )
     app.state.paper_chat = PaperChatContext(ask_context, registry, PaperReader(renderer))
     app.state.admin_auth = AdminAuth(settings)
+    app.state.student_auth = StudentAuth(UserRepository(database))
+    app.state.history = HistoryService(
+        ConversationRepository(database), PaperChatRepository(database), theses, registry
+    )
     app.state.admin_theses = AdminTheses(theses, registry)
     app.state.intake = IntakeService(theses, registry)
     app.state.paper_batch = PaperBatchService(theses, registry)
@@ -106,6 +118,9 @@ def create_app(
     app.state.build_finisher = lambda api_key: lambda: build.run_after_publish(api_key)
     add_response_headers(app)
     app.include_router(student.router)
+    app.include_router(account.router)
+    app.include_router(history.router)
+    app.include_router(admin_users.router)
     app.include_router(admin_auth.router)
     app.include_router(admin_settings.router)
     app.include_router(admin_data.router)

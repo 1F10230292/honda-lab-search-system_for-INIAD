@@ -6,6 +6,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 
+from app.api.account import require_student
 from app.repositories.paper_files import FileStamp
 from app.schemas.paper import PaperInfo, PaperText
 from app.schemas.thesis import ThesisRecord
@@ -14,7 +15,7 @@ from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry, download_name
 from app.services.pdf_check import PaperError
 
-router = APIRouter(prefix="/api/papers")
+router = APIRouter(prefix="/api/papers", dependencies=[Depends(require_student)])
 NOT_SERVABLE = "この論文は表示できません。"
 
 

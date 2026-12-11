@@ -8,6 +8,7 @@ from app.main import create_app
 from app.schemas.thesis import ThesisStatus
 from tests.factories import FAKE_STUDENT_ID, make_fields
 from tests.fake_ai import fake_embedder, scripted_engine
+from tests.student_login import sign_in
 
 CONVERSATION = "conv-0001"
 KEY = {"X-Api-Key": "test-key-not-real"}
@@ -26,7 +27,7 @@ def make_client(tmp_path, engine, count=3, restricted=()):
     for number in range(1, count + 1):
         fields = make_fields(f"画像認識の研究 その{number}", restricted=number in restricted)
         repository.insert(fields, ThesisStatus.APPROVED)
-    return TestClient(app), app
+    return sign_in(TestClient(app)), app
 
 
 def ask(client, body, headers=KEY):

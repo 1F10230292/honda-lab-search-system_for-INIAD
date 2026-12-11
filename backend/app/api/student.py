@@ -5,6 +5,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 
+from app.api.account import Student
+from app.api.history import History
 from app.api.security import (
     SavedKeyPolicy,
     effective_api_key,
@@ -13,6 +15,7 @@ from app.api.security import (
 )
 from app.api.sse import to_sse
 from app.repositories.thesis_repository import now_text
+from app.schemas.account import SavedTurn
 from app.schemas.ask import AskRequest
 from app.schemas.log import ActionRecord
 from app.schemas.student import ConfigResponse, EventRequest, OkResponse
@@ -46,15 +49,22 @@ async def get_config(
 
 @router.post("/ask", dependencies=[Depends(require_same_origin)])
 async def ask(
-    body: AskRequest, ctx: Context, api_key: Annotated[str, Depends(effective_api_key)]
+    body: AskRequest,
+    ctx: Context,
+    api_key: Annotated[str, Depends(effective_api_key)],
+    user: Student,
+    history: History,
 ) -> StreamingResponse:
-    events = to_sse(stream_answer(ctx, body, api_key))
+    def save(turn: SavedTurn) -> None:
+        history.conversations.append_turn(user.id, body.conversation_id, turn)
+
+    events = to_sse(stream_answer(ctx, body, api_key, save))
     # 途中の中継でためこまれると、進み具合が届かない。ためずに流すよう頼む
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
     return StreamingResponse(events, media_type="text/event-stream", headers=headers)
 
 
 @router.post("/event", dependencies=[Depends(require_same_origin)])
-async def record_event(body: EventRequest, ctx: Context) -> OkResponse:
+async def record_event(body: EventRequest, ctx: Context, _: Student) -> OkResponse:
     ctx.turn_log.append_action(ActionRecord(time=now_text(), **body.model_dump()))
     return OkResponse()

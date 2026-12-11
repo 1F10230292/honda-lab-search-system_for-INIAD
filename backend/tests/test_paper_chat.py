@@ -18,6 +18,7 @@ from app.services.paper_content import extract_content
 from app.services.quote_locator import locate_quotes
 from tests.factories import FAKE_STUDENT_ID, make_fields
 from tests.fake_ai import fake_embedder
+from tests.student_login import sign_in
 
 KEY = {"X-Api-Key": "test-key-not-real"}
 
@@ -106,7 +107,7 @@ def setup(tmp_path):
     restricted = theses.insert(make_fields("確認が必要", restricted=True), ThesisStatus.APPROVED)
     for record in (thesis, restricted):
         app.state.papers.save(record, make_paper())
-    return TestClient(app), tmp_path, seen, thesis, restricted
+    return sign_in(TestClient(app)), tmp_path, seen, thesis, restricted
 
 
 def chat(client, thesis_id, headers=KEY):
@@ -196,3 +197,31 @@ def test_formula_can_be_shown_with_a_mark():
     content = PaperContent(("text",), ((595.0, 842.0),), (formula,), {}, False)
     assert "数式の一覧" in paper_material("t", content)
     assert resolve_marks("次の式です。\n[[数式1]]", content)["[[数式1]]"].number == 0
+
+
+def test_paper_chat_history_is_kept_for_the_owner_only(setup):
+    client, _, _, thesis, _ = setup
+    answer = events_of(chat(client, thesis.id))[3]
+    assert client.get("/api/history/papers").json()[0] | {"updated_at": ""} == {
+        "thesis_id": thesis.id,
+        "title": "公開の卒論",
+        "updated_at": "",
+        "turns": 1,
+    }
+    turn = client.get(f"/api/history/papers/{thesis.id}").json()["turns"][0]
+    assert turn["question"] == "構成は？" and turn["answer"] == answer["text"]
+    assert turn["marks"] == answer["marks"] and turn["highlights"] == answer["highlights"]
+    other = sign_in(TestClient(client.app), "other")
+    assert other.get("/api/history/papers").json() == []
+    assert other.get(f"/api/history/papers/{thesis.id}").json()["turns"] == []
+    # 論文が差し替わったら、図の番号や場所がずれるので、印は返さない
+    client.app.state.papers.save(thesis, make_paper() + b"\n")
+    turn = client.get(f"/api/history/papers/{thesis.id}").json()["turns"][0]
+    assert turn["answer"] == answer["text"] and turn["marks"] == {} and turn["highlights"] == []
+    # 確認が必要になったら、その論文との会話（本文の引用を含む）も返さない
+    client.app.state.ask_context.theses.update(thesis.id, {"restricted": True})
+    assert client.get(f"/api/history/papers/{thesis.id}").status_code == 404
+    assert client.get("/api/history/papers").json() == []
+    client.app.state.ask_context.theses.update(thesis.id, {"restricted": False})
+    assert client.delete(f"/api/history/papers/{thesis.id}").status_code == 200
+    assert client.get(f"/api/history/papers/{thesis.id}").json()["turns"] == []

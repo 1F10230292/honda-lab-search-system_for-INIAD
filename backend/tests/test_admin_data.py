@@ -6,6 +6,7 @@ from app.main import create_app
 from app.schemas.thesis import ThesisStatus
 from tests.factories import FAKE_STUDENT_ID, make_fields
 from tests.fake_ai import fake_embedder, scripted_engine
+from tests.student_login import sign_in
 from tests.test_papers_api import make_pdf
 
 ACCOUNT = {"admin_id": "teacher", "password": "test-password-1"}
@@ -22,6 +23,7 @@ def setup(tmp_path):
     )
     theses.insert(make_fields("承認待ち"), ThesisStatus.PENDING)
     client = TestClient(app, client=("127.0.0.1", 50000))
+    sign_in(client)
     return client, app, first, second
 
 

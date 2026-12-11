@@ -10,6 +10,7 @@ from app.schemas.thesis import ThesisStatus
 from app.services.pdf_check import PaperError, check_pdf
 from tests.factories import FAKE_STUDENT_ID, make_fields
 from tests.fake_ai import fake_embedder, scripted_engine
+from tests.student_login import sign_in
 
 
 def make_pdf(pages=3) -> bytes:
@@ -31,7 +32,7 @@ def setup(tmp_path):
     pending = theses.insert(make_fields("承認待ちの卒論"), ThesisStatus.PENDING)
     for thesis in (open_thesis, restricted, pending):
         app.state.papers.save(thesis, make_pdf())
-    return TestClient(app), app, open_thesis, restricted, pending
+    return sign_in(TestClient(app)), app, open_thesis, restricted, pending
 
 
 def test_open_paper_can_be_read_and_downloaded(setup):

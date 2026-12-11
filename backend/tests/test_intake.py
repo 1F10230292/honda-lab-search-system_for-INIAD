@@ -10,6 +10,7 @@ from app.schemas.thesis import ThesisStatus
 from app.services.csv_rows import CsvError, read_csv
 from tests.factories import FAKE_STUDENT_ID, make_fields
 from tests.fake_ai import fake_embedder, scripted_engine
+from tests.student_login import sign_in
 
 ACCOUNT = {"admin_id": "teacher", "password": "test-password-1"}
 DRIVE = "https://drive.google.com/drive/folders/x"
@@ -35,6 +36,7 @@ def setup(tmp_path):
     engine = scripted_engine({"kind": "cards", "thesis_ids": []})
     app = create_app(DataPaths(tmp_path), engine, fake_embedder, saved_key=lambda: "", shared=True)
     client = TestClient(app, client=("127.0.0.1", 50000))
+    sign_in(client)
     assert client.post("/api/admin/setup", json=ACCOUNT).status_code == 200
     return client, app
 

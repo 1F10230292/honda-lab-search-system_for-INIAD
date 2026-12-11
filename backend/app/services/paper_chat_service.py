@@ -1,13 +1,14 @@
 """POST /api/paper_chat の進行。論文の中身を用意し、AI に答えさせ、利用記録を書く。
 
 論文の本文には、著者の氏名が書かれていることがある。本文は AI に送られる。論文を開いて読める人が、
-自分のキーで送るものなので、検索の回答（学籍番号を送らない）とは扱いが違う。記録には、回答の文を残さない。
+自分のキーで送るものなので、検索の回答（学籍番号を送らない）とは扱いが違う。研究用の記録には、回答の文を
+残さない。回答の文を残すのは、本人だけが見られる履歴（F-S73）だけ。
 """
 
 import asyncio
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 
 from app.config import AI_TIMEOUT_SECONDS
@@ -16,6 +17,7 @@ from app.repositories.thesis_repository import now_text
 from app.schemas.ask import DoneEvent, ErrorEvent, StatusEvent
 from app.schemas.log import PaperChatRecord
 from app.schemas.paper_chat import PaperAnswerEvent, PaperChatEvent, PaperChatRequest
+from app.schemas.paper_history import SavedPaperTurn
 from app.schemas.thesis import ThesisRecord
 from app.services.answer_engine import PaperChatJob
 from app.services.ask_context import SYSTEM_VERSION, AskContext
@@ -27,6 +29,7 @@ from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry
 
 Paper = tuple[ThesisRecord, FileStamp]
+Saver = Callable[[SavedPaperTurn], None]
 
 
 @dataclass
@@ -37,9 +40,17 @@ class PaperChatContext:
 
 
 async def stream_paper_chat(
-    ctx: PaperChatContext, request: PaperChatRequest, api_key: str, paper: Paper
+    ctx: PaperChatContext,
+    request: PaperChatRequest,
+    api_key: str,
+    paper: Paper,
+    save: Saver | None = None,
 ) -> AsyncIterator[PaperChatEvent]:
     """paper は、入口で「学生に見せてよい」と確かめた卒論と、そのファイルの目印。"""
+    stamp = paper[1]
+    saved = SavedPaperTurn(
+        question=request.question, file_size=stamp.size, file_modified_ns=stamp.modified_ns
+    )
     record = PaperChatRecord(
         time=now_text(),
         turn_id=uuid.uuid4().hex,
@@ -53,15 +64,22 @@ async def stream_paper_chat(
     try:
         async with asyncio.timeout(AI_TIMEOUT_SECONDS):
             async for event in _answer(ctx, request, api_key, paper, record):
+                if isinstance(event, PaperAnswerEvent):
+                    saved.answer, saved.marks = event.text, event.marks
+                    saved.highlights = event.highlights
                 yield event
     except TimeoutError:
         record.error = "timeout"
+        saved.error = TIMED_OUT
         yield ErrorEvent(message=TIMED_OUT)
     except Exception as error:  # noqa: BLE001  どんな失敗でも、利用者に知らせて記録を残す
         record.error = type(error).__name__
+        saved.error = FAILED
         yield ErrorEvent(message=FAILED)
     record.seconds = round(time.monotonic() - started, 2)
     ctx.ask.turn_log.append_paper_chat(record)
+    if save is not None:
+        await asyncio.to_thread(save, saved)
     yield DoneEvent(turn_id=record.turn_id)
 
 
