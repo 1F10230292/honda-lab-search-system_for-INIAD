@@ -1,0 +1,54 @@
+/* 履歴の窓（F-S72）。 */
+.history {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.history__heading {
+  margin: 16px 0 4px;
+  font-size: 0.95rem;
+  color: var(--grey-700);
+}
+
+.history__list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  max-height: 34vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--grey-300);
+}
+
+.history__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--grey-300);
+}
+
+.history__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history__open:hover .history__title {
+  text-decoration: underline;
+}
+
+.history__title {
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+
+.history__note {
+  font-size: 0.85rem;
+  color: var(--grey-700);
+}

@@ -1,8 +1,10 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
+import {fetchPaperChat} from '../api/accountApi';
 import {paperChat} from '../api/paperChatApi';
 import type {KeyChoice} from '../api/postSse';
 import type {ChatLine, Highlight, Mark, PaperChatEvent} from '../api/paperChatTypes';
 import {newId} from './conversationTypes';
+import {toPaperLines} from './historyItems';
 
 export type PaperChatLine =
   | {id: string; role: 'user'; text: string}
@@ -41,10 +43,17 @@ function toHistory(lines: PaperChatLine[]): ChatLine[] {
     .slice(-MAX_HISTORY);
 }
 
-/** 1 つの論文について AI と話すための状態。窓を閉じると、やり取りは消える。 */
+/** 1 つの論文について AI と話すための状態。前にこの論文と話していたら、その続きから始める（F-S73）。 */
 export function usePaperChat(thesisId: string, conversationId: string, key: KeyChoice) {
   const [lines, setLines] = useState<PaperChatLine[]>([]);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    // 読み込みの前に質問を始めていたら、上書きしない
+    void fetchPaperChat(thesisId).then(
+      saved => setLines(current => (current.length === 0 ? toPaperLines(saved.turns) : current)),
+      () => undefined,
+    );
+  }, [thesisId]);
 
   const send = async (question: string) => {
     setBusy(true);

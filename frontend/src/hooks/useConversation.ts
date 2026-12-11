@@ -35,5 +35,11 @@ export function useConversation(key: KeyChoice) {
     setConversationId(newId());
   };
 
-  return {conversationId, items, busy, sendMessage: (text: string) => void sendMessage(text), reset};
+  /** 履歴から選んだ会話を開く。続きの質問は、同じ会話に足される。 */
+  const load = (id: string, saved: ChatItem[]) => {
+    setItems(saved);
+    setConversationId(id);
+  };
+
+  return {conversationId, items, busy, load, sendMessage: (text: string) => void sendMessage(text), reset};
 }

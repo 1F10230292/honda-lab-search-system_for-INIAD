@@ -10,6 +10,7 @@ import {PendingTab} from './PendingTab';
 import {SettingsTab} from './SettingsTab';
 import {TodoList} from './TodoList';
 import {UsageTab} from './UsageTab';
+import {UsersTab} from './UsersTab';
 
 /** 管理画面のタブ。中身は、できたものから足していく。 */
 const TABS = [
@@ -18,6 +19,7 @@ const TABS = [
   {id: 'build', label: '要点・索引'},
   {id: 'pending', label: '承認待ち'},
   {id: 'usage', label: '利用状況'},
+  {id: 'users', label: '利用者'},
   {id: 'settings', label: '設定'},
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
@@ -65,6 +67,7 @@ export function AdminHome({session, font}: AdminHomeProps) {
         )}
         {tab === 'pending' && <PendingTab apiKey={session.apiKey} onChanged={reloadTodo} />}
         {tab === 'usage' && <UsageTab />}
+        {tab === 'users' && <UsersTab />}
         {tab === 'settings' && (
           <SettingsTab
             font={font}
