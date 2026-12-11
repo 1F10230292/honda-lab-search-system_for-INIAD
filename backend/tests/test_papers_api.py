@@ -78,3 +78,16 @@ def test_orphans_and_delete(setup):
     app.state.ask_context.theses.delete([thesis.id])
     assert app.state.papers.orphan_ids() == [thesis.id]
     assert app.state.papers.delete(thesis.id) and app.state.papers.orphan_ids() == []
+
+
+def test_responses_carry_headers_that_prevent_leaks(setup):
+    client, _, thesis, _, _ = setup
+    info = client.get(f"/api/papers/{thesis.id}")
+    assert info.headers["cache-control"] == "no-store"
+    assert info.headers["x-content-type-options"] == "nosniff"
+    assert info.headers["referrer-policy"] == "no-referrer"
+    assert info.headers["x-frame-options"] == "DENY"
+    # ページの画像は、入口が決めた短い時間だけ、そのブラウザに覚えさせる
+    page = client.get(f"/api/papers/{thesis.id}/pages/1")
+    assert page.headers["cache-control"] == "private, max-age=300"
+    assert client.get("/api/admin/theses").headers["cache-control"] == "no-store"

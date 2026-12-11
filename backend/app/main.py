@@ -20,6 +20,7 @@ from app.api import (
     papers,
     student,
 )
+from app.api.response_headers import add_response_headers
 from app.api.security import SavedKeyPolicy
 from app.api.static_files import mount_frontend
 from app.config import DataPaths, default_paths, shared_mode
@@ -103,6 +104,7 @@ def create_app(
     app.state.usage = UsageService(ask_context.turn_log, settings)
     # 公開と同時に、要点と索引まで作るとき（F-A29）に、公開の処理から呼ばれる
     app.state.build_finisher = lambda api_key: lambda: build.run_after_publish(api_key)
+    add_response_headers(app)
     app.include_router(student.router)
     app.include_router(admin_auth.router)
     app.include_router(admin_settings.router)
