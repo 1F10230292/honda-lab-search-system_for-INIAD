@@ -4,16 +4,19 @@
 それでも見つからないもの（線の無い表など）は、見出しのまわりの、本文でない部分を切り出す。
 """
 
+import re
+
 import pymupdf
 
+from app.services.body_text import TextBlock, is_body
 from app.services.figure_matching import Box, Placed
 
 MIN_WIDTH, MIN_HEIGHT = 40.0, 20.0
 MAX_GUESS_HEIGHT = 340.0  # 見出しから、これより遠くまでは広げない
 MIN_GUESS_HEIGHT = 24.0
-PROSE_CHARS = 40  # これより長く、句点のある段落は、本文とみなす
+BIG_WIDTH, BIG_HEIGHT = 0.9, 0.8
+_PAGE_EDGE = re.compile(r"^[\-‐–—\s]*\d{1,4}[\-‐–—\s]*$")
 SIDE_BY_SIDE = 0.5  # 見出しどうしが、縦にこれだけ重なっていたら、横に並んでいるとみなす
-TextBlock = tuple[float, float, float, float, str]
 
 
 def drawing_boxes(page: pymupdf.Page) -> list[Box]:
@@ -60,26 +63,66 @@ def shared_row(caption: Placed, matched: list[tuple[Placed, Placed]]) -> Placed 
     return None
 
 
+def too_big(box: Box, page: tuple[float, float]) -> bool:
+    """ページのほとんどを占めるもの（スキャンした紙面、ページの枠）は、図・表の候補にしない。"""
+    return box[2] - box[0] >= BIG_WIDTH * page[0] and box[3] - box[1] >= BIG_HEIGHT * page[1]
+
+
+def body_between(caption: Box, row: Box, blocks: list[TextBlock]) -> bool:
+    """見出しと図・表のあいだに本文が挟まっているか。挟まっていたら、その組み合わせは使わない。"""
+    top, bottom = (row[3], caption[1]) if row[3] <= caption[1] else (caption[3], row[1])
+    left, right = _text_range(caption, blocks)
+    return any(
+        block[1] >= top - 1 and block[3] <= bottom + 1 and is_body(block, left, right)
+        for block in blocks
+    )
+
+
 def guess_box(
     is_table: bool, caption: Box, blocks: list[TextBlock], page: tuple[float, float]
 ) -> Box | None:
-    """見出しのとなり（表は下、図は上）の、本文でない部分。見つからなければ None。"""
-    left = min([caption[0]] + [block[0] for block in blocks])
-    right = max([caption[2]] + [block[2] for block in blocks])
+    """見出しのとなり（表は下、図は上）の、本文でない部分。見つからなければ None。
+
+    見出しから順に見ていき、本文（body_text.is_body）に当たったところで止める。
+    """
+    left, right = _text_range(caption, blocks)
     if is_table:
         limit = min(page[1], caption[3] + MAX_GUESS_HEIGHT)
         below = sorted((b for b in blocks if b[1] >= caption[3] - 2), key=lambda b: b[1])
-        end = next((b[1] for b in below if _is_prose(b)), limit)
-        bottom = max((b[3] for b in below if b[3] <= min(end, limit)), default=caption[3])
+        end = next((b[1] for b in below if is_body(b, left, right)), limit)
+        bottom = max((b[3] for b in below if b[3] <= min(end, limit) + 1), default=caption[3])
         box = (left, caption[3], right, bottom)
     else:
         limit = max(0.0, caption[1] - MAX_GUESS_HEIGHT)
         above = sorted((b for b in blocks if b[3] <= caption[1] + 2), key=lambda b: -b[3])
-        top = next((b[3] for b in above if _is_prose(b)), limit)
+        top = next((b[3] for b in above if is_body(b, left, right)), limit)
         box = (left, max(top, limit), right, caption[1])
     return box if box[3] - box[1] >= MIN_GUESS_HEIGHT else None
 
 
-def _is_prose(block: TextBlock) -> bool:
-    text = block[4].strip()
-    return len(text) >= PROSE_CHARS and "。" in text
+def guess_on_next_page(
+    is_table: bool, blocks: list[TextBlock], page: tuple[float, float]
+) -> Box | None:
+    """見出しがページの端にあり、中身がとなりのページにあるとき（表は次のページの先頭、図は前のページの末尾）。"""
+    edge = 0.0 if is_table else page[1]
+    kept = [b for b in blocks if not _PAGE_EDGE.match(b[4].strip())]  # ページ番号は飛ばす
+    if not kept:
+        return None
+    left = min(block[0] for block in kept)
+    return guess_box(is_table, (left, edge, left, edge), kept, page)
+
+
+def edge_row(is_table: bool, rows: list[Placed], blocks: list[TextBlock]) -> Placed | None:
+    """となりのページの端にある図・表（表は先頭、図は末尾）。端とのあいだに本文があれば、使わない。"""
+    if not rows:
+        return None
+    row = min(rows, key=lambda r: r[2]) if is_table else max(rows, key=lambda r: r[4])
+    left, right = _text_range(row[1:], blocks)
+    outside = [b for b in blocks if (b[3] <= row[2] if is_table else b[1] >= row[4])]
+    return None if any(is_body(b, left, right) for b in outside) else row
+
+
+def _text_range(caption: Box, blocks: list[TextBlock]) -> tuple[float, float]:
+    left = min([caption[0]] + [block[0] for block in blocks])
+    right = max([caption[2]] + [block[2] for block in blocks])
+    return left, right

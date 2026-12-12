@@ -4,14 +4,18 @@ from dataclasses import dataclass, field
 
 import pymupdf
 
+from app.services.body_text import TextBlock
 from app.services.figure_labels import caption_label, labels_in, normalize
 from app.services.figure_matching import Box, Placed, group_rows, match
 from app.services.figure_regions import (
-    TextBlock,
+    body_between,
     drawing_boxes,
+    edge_row,
     guess_box,
+    guess_on_next_page,
     merge_overlapping,
     shared_row,
+    too_big,
 )
 from app.services.formula_finder import find_formulas
 
@@ -83,7 +87,7 @@ def extract_content(path: str) -> PaperContent:
     seen: set[str] = set()
     for number, caption in _chosen(scan.captions, pairs):
         seen.update(caption.labels)
-        row = scan.rows[pairs[number]] if number in pairs else _fallback(scan, caption, pairs)
+        row = _matched(scan, caption, pairs.get(number)) or _fallback(scan, caption, pairs)
         figures.append(
             Figure(
                 labels=caption.labels,
@@ -111,6 +115,16 @@ def _chosen(captions: list[_Caption], pairs: dict[int, int]) -> list[tuple[int, 
     return [(number, captions[number]) for number in sorted(best.values())]
 
 
+def _matched(scan: _Scan, caption: _Caption, row_number: int | None) -> Placed | None:
+    """割り当てで決まった相手。あいだに本文が挟まっているものは、相手にしない。"""
+    if row_number is None:
+        return None
+    row, page = scan.rows[row_number], caption.placed[0]
+    if row[0] == page and body_between(caption.placed[1:], row[1:], scan.blocks[page]):
+        return None
+    return row
+
+
 def _fallback(scan: _Scan, caption: _Caption, pairs: dict[int, int]) -> Placed | None:
     """相手の画像が決まらなかった見出しの場所。横に並んだ図のまとまりか、見出しのとなりの部分。"""
     matched = [(scan.captions[i].placed, scan.rows[j]) for i, j in pairs.items()]
@@ -120,7 +134,18 @@ def _fallback(scan: _Scan, caption: _Caption, pairs: dict[int, int]) -> Placed |
     page = caption.placed[0]
     is_table = caption.label.startswith("表")
     box = guess_box(is_table, caption.placed[1:], scan.blocks[page], scan.sizes[page])
-    return (page, *box) if box else None
+    if box:
+        return (page, *box)
+    # 見出しのとなりに何も無いときは、となりのページ（表は次、図は前）を見る
+    other = page + 1 if is_table else page - 1
+    if not 0 <= other < len(scan.blocks):
+        return None
+    free = [row for i, row in enumerate(scan.rows) if row[0] == other and i not in pairs.values()]
+    edge = edge_row(is_table, free, scan.blocks[other])
+    if edge is not None:
+        return edge
+    box = guess_on_next_page(is_table, scan.blocks[other], scan.sizes[other])
+    return (other, *box) if box else None
 
 
 def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
@@ -143,7 +168,7 @@ def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
     ]
     # 線で描いた表やグラフも、場所の候補にする（画像と重なるものは、1 つにまとめる）
     candidates = merge_overlapping(group_rows(images) + drawing_boxes(page))
-    scan.rows += [(index, *row) for row in candidates]
+    scan.rows += [(index, *row) for row in candidates if not too_big(row, scan.sizes[index])]
     _scan_formulas(scan, index, page)
     for block in blocks:
         label = caption_label(block[4])
