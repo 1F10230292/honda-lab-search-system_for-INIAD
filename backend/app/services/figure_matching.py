@@ -13,6 +13,7 @@ Box = tuple[float, float, float, float]
 MAX_GAP = 320.0  # 見出しと画像が、これより離れていたら対応しない
 PAGE_BREAK = 30.0  # ページをまたぐときに、遠さに足す値
 NO_IMAGE = 500.0  # 画像の相手がいない見出しの罰点
+OVERLAP = 14.0  # 画像の余白が、見出しに少しかぶっていても、対応させる
 NO_CAPTION = 250.0  # 見出しの相手がいない画像の罰点
 IMPOSSIBLE = 1e6
 
@@ -42,10 +43,10 @@ def gap(caption: Placed, row: Placed, heights: list[float]) -> float | None:
     row_page, _, row_top, _, row_bottom = row
     distance: float | None = None
     if cap_page == row_page:
-        if row_bottom <= cap_top + 4:
-            distance = cap_top - row_bottom
-        elif row_top >= cap_bottom - 4:
-            distance = row_top - cap_bottom
+        if row_bottom <= cap_top + OVERLAP:
+            distance = max(0.0, cap_top - row_bottom)
+        elif row_top >= cap_bottom - OVERLAP:
+            distance = max(0.0, row_top - cap_bottom)
     elif row_page == cap_page + 1:  # 見出しの次のページに画像がある
         distance = (heights[cap_page] - cap_bottom) + row_top + PAGE_BREAK
     elif row_page == cap_page - 1:  # 見出しの前のページに画像がある

@@ -6,6 +6,13 @@ import pymupdf
 
 from app.services.figure_labels import caption_label, labels_in, normalize
 from app.services.figure_matching import Box, Placed, group_rows, match
+from app.services.figure_regions import (
+    TextBlock,
+    drawing_boxes,
+    guess_box,
+    merge_overlapping,
+    shared_row,
+)
 from app.services.formula_finder import find_formulas
 
 MAX_PAGES = 200
@@ -17,7 +24,7 @@ MIN_IMAGE_WIDTH, MIN_IMAGE_HEIGHT = 40, 30
 
 @dataclass(frozen=True)
 class Figure:
-    """図・表・数式 1 つ。box が None のものは、画像の場所が分からなかったもの。
+    """図・表・数式 1 つ。box が None のものは、場所が分からなかったもの（ページ全体を出す）。
 
     数式は、名前が「数式1」で、見出しの場所（cap_box）と画像の場所（box）が同じ。
     """
@@ -53,6 +60,7 @@ class _Caption:
 class _Scan:
     pages: list[str] = field(default_factory=list)
     heights: list[float] = field(default_factory=list)
+    blocks: list[list[TextBlock]] = field(default_factory=list)
     sizes: list[tuple[float, float]] = field(default_factory=list)
     captions: list[_Caption] = field(default_factory=list)
     rows: list[Placed] = field(default_factory=list)
@@ -73,11 +81,9 @@ def extract_content(path: str) -> PaperContent:
     pairs = match([caption.placed for caption in scan.captions], scan.rows, scan.heights)
     figures: list[Figure] = []
     seen: set[str] = set()
-    for number, caption in enumerate(scan.captions):
-        if caption.label in seen:
-            continue  # 同じ名前の見出しが 2 回出てきたら、最初のものを使う
+    for number, caption in _chosen(scan.captions, pairs):
         seen.update(caption.labels)
-        row = scan.rows[pairs[number]] if number in pairs else None
+        row = scan.rows[pairs[number]] if number in pairs else _fallback(scan, caption, pairs)
         figures.append(
             Figure(
                 labels=caption.labels,
@@ -95,6 +101,28 @@ def extract_content(path: str) -> PaperContent:
     )
 
 
+def _chosen(captions: list[_Caption], pairs: dict[int, int]) -> list[tuple[int, _Caption]]:
+    """同じ名前の見出しが 2 回出てきたら、画像の相手が決まったものを使う（無ければ最初のもの）。"""
+    best: dict[str, int] = {}
+    for number, caption in enumerate(captions):
+        known = best.get(caption.label)
+        if known is None or (known not in pairs and number in pairs):
+            best[caption.label] = number
+    return [(number, captions[number]) for number in sorted(best.values())]
+
+
+def _fallback(scan: _Scan, caption: _Caption, pairs: dict[int, int]) -> Placed | None:
+    """相手の画像が決まらなかった見出しの場所。横に並んだ図のまとまりか、見出しのとなりの部分。"""
+    matched = [(scan.captions[i].placed, scan.rows[j]) for i, j in pairs.items()]
+    shared = shared_row(caption.placed, matched)
+    if shared is not None:
+        return shared
+    page = caption.placed[0]
+    is_table = caption.label.startswith("表")
+    box = guess_box(is_table, caption.placed[1:], scan.blocks[page], scan.sizes[page])
+    return (page, *box) if box else None
+
+
 def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
     blocks = [block for block in page.get_text("blocks") if block[6] == 0]  # 文字の段落だけ
     text = "\n".join(block[4].strip() for block in blocks if block[4].strip())
@@ -104,6 +132,7 @@ def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
     scan.pages.append(text)
     scan.heights.append(page.rect.height)
     scan.sizes.append((page.rect.width, page.rect.height))
+    scan.blocks.append([(b[0], b[1], b[2], b[3], b[4]) for b in blocks if b[4].strip()])
     for name in labels_in(text):
         scan.mentioned.setdefault(name, []).append(index)
     images: list[Box] = [
@@ -112,7 +141,9 @@ def _scan_page(scan: _Scan, index: int, page: pymupdf.Page) -> None:
         if info["bbox"][2] - info["bbox"][0] > MIN_IMAGE_WIDTH
         and info["bbox"][3] - info["bbox"][1] > MIN_IMAGE_HEIGHT
     ]
-    scan.rows += [(index, *row) for row in group_rows(images)]
+    # 線で描いた表やグラフも、場所の候補にする（画像と重なるものは、1 つにまとめる）
+    candidates = merge_overlapping(group_rows(images) + drawing_boxes(page))
+    scan.rows += [(index, *row) for row in candidates]
     _scan_formulas(scan, index, page)
     for block in blocks:
         label = caption_label(block[4])
