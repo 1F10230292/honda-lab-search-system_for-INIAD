@@ -60,8 +60,8 @@
   min-height: 0;
 }
 
-/* 入力欄が、会話の枠の端までいっぱいに伸びないようにする */
-.paper-talk__chat .composer {
+/* 論文を隠して会話だけにしたとき：入力欄が、窓の端までいっぱいに伸びないようにする */
+.paper-talk__body--chat-only .composer {
   margin: 0 50px;
 }
 
@@ -178,7 +178,7 @@
 
 @media (max-width: 800px) {
   /* 狭い画面では、入力欄が細くなりすぎないよう、余白を小さくする */
-  .paper-talk__chat .composer {
+  .paper-talk__body--chat-only .composer {
     margin: 0 10px;
   }
 
