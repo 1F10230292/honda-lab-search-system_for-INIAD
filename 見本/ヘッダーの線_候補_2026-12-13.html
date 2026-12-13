@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>見本：ヘッダーの線の候補</title>
+<link rel="stylesheet" href="../frontend/node_modules/@fontsource/noto-sans-jp/400.css">
+<link rel="stylesheet" href="../frontend/node_modules/@fontsource/noto-sans-jp/500.css">
+<link rel="stylesheet" href="../frontend/node_modules/@fontsource/noto-sans-jp/700.css">
+<style>
+:root{--navy:#1f3a5f;--navy-dark:#16294a;--navy-pale:#e8edf4;--grey-900:#1f2328;--grey-700:#4a5058;--grey-300:#c9ced6;--grey-100:#f3f4f6;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 24px;font-family:'Noto Sans JP',sans-serif;color:var(--grey-900);background:var(--grey-100);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+h2{margin:0 0 6px;font-size:.9375rem}
+.frame{border:1px solid var(--grey-300)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:8px 24px;background:var(--navy);color:var(--white)}
+.title{margin:0;font-size:1.125rem;font-weight:700}
+.tools{display:flex;gap:16px;font-size:.875rem;font-weight:500}
+.body{display:grid;grid-template-columns:1fr 34%;height:110px}
+.left{padding:16px 24px;background:var(--navy-pale)}
+.card{height:100%;border:1px solid var(--grey-300);border-radius:4px;background:var(--white);padding:10px 14px;font-weight:700}
+.right{border-left:1px solid var(--grey-300);background:var(--white);padding:16px;font-size:.875rem}
+.b1 .bar{border-bottom:1px solid var(--navy-dark)}
+.b2 .bar{border-bottom:3px solid #6f8bb3}
+.b3 .bar{background:var(--white);color:var(--navy);border-top:4px solid var(--navy);border-bottom:1px solid var(--grey-300)}
+.b4 .bar{background:var(--white);color:var(--navy);border-bottom:2px solid var(--navy)}
+.b5 .bar{border-bottom:1px solid var(--white);outline:0}.b5 .body{border-top:3px solid var(--navy)}
+</style></head><body><div class="grid">
+<section><h2>0　今のまま（紺の帯、線なし）</h2><div class="frame"><div class="bar"><p class="title">ラボ論文検索</p><div class="tools"><span>履歴</span><span>新しい相談</span><span>キーを変更</span><span>アカウント</span></div></div><div class="body"><div class="left"><div class="card">画像認識による作物の病害検出</div></div><div class="right">どのようなことを検索したいですか？</div></div></div></section>
+<section class="b2"><h2>1　紺の帯の下に、明るい紺の線（3px）</h2><div class="frame"><div class="bar"><p class="title">ラボ論文検索</p><div class="tools"><span>履歴</span><span>新しい相談</span><span>キーを変更</span><span>アカウント</span></div></div><div class="body"><div class="left"><div class="card">画像認識による作物の病害検出</div></div><div class="right">どのようなことを検索したいですか？</div></div></div></section>
+<section class="b5"><h2>2　紺の帯の下に、白い細い線をはさんで紺の線（二重線）</h2><div class="frame"><div class="bar"><p class="title">ラボ論文検索</p><div class="tools"><span>履歴</span><span>新しい相談</span><span>キーを変更</span><span>アカウント</span></div></div><div class="body"><div class="left"><div class="card">画像認識による作物の病害検出</div></div><div class="right">どのようなことを検索したいですか？</div></div></div></section>
+<section class="b3"><h2>3　白い帯にして、上に紺の太い線・下に灰色の細い線</h2><div class="frame"><div class="bar"><p class="title">ラボ論文検索</p><div class="tools"><span>履歴</span><span>新しい相談</span><span>キーを変更</span><span>アカウント</span></div></div><div class="body"><div class="left"><div class="card">画像認識による作物の病害検出</div></div><div class="right">どのようなことを検索したいですか？</div></div></div></section>
+<section class="b4"><h2>4　白い帯にして、下に紺の線（2px）</h2><div class="frame"><div class="bar"><p class="title">ラボ論文検索</p><div class="tools"><span>履歴</span><span>新しい相談</span><span>キーを変更</span><span>アカウント</span></div></div><div class="body"><div class="left"><div class="card">画像認識による作物の病害検出</div></div><div class="right">どのようなことを検索したいですか？</div></div></div></section>
+</div></body></html>
