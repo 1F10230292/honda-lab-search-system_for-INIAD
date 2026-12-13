@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource/noto-sans-jp": "5.3.2",
+    "@radix-ui/react-dropdown-menu": "2.2.4",
     "lucide-react": "1.89.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

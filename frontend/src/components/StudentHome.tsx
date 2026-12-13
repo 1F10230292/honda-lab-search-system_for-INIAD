@@ -14,7 +14,7 @@ import {KeyDialog} from './KeyDialog';
 import {PaperChatDialog} from './PaperChatDialog';
 import {PaperViewer} from './PaperViewer';
 import {ResultsPane} from './ResultsPane';
-import {Button} from './ui/Button';
+import {StudentHeader} from './StudentHeader';
 
 const NO_CONFIG: ConfigResponse = {examples: [], stored_key_available: false};
 type Paper = {thesisId: string; title: string};
@@ -52,23 +52,15 @@ export function StudentHome({loginId, onLogOut}: StudentHomeProps) {
 
   return (
     <div className="page">
-      <header className="page__header">
-        <h1 className="page__title">ラボ論文検索</h1>
-        <div className="page__tools">
-          <Button variant="text" onClick={() => setPanel('history')} disabled={chat.busy}>
-            履歴
-          </Button>
-          <Button variant="text" onClick={chat.reset} disabled={chat.busy}>
-            新しい相談
-          </Button>
-          <Button variant="text" onClick={key.edit}>
-            キーを変更
-          </Button>
-          <Button variant="text" onClick={() => setPanel('account')}>
-            アカウント
-          </Button>
-        </div>
-      </header>
+      <StudentHeader
+        loginId={loginId}
+        busy={chat.busy}
+        onHistory={() => setPanel('history')}
+        onNewChat={chat.reset}
+        onEditKey={key.edit}
+        onAccount={() => setPanel('account')}
+        onLogOut={onLogOut}
+      />
       <main className="page__body">
         <ChatPane
           items={chat.items}

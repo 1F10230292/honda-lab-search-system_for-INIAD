@@ -11,21 +11,37 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: 56px;
   padding: var(--space-2) var(--space-6);
   background: var(--navy);
+  /* 帯の下の線。案 1：明るい紺の 3px（利用者が、案 2 の二重線と比べている途中） */
+  border-bottom: 3px solid var(--navy-light);
   color: var(--white);
 }
 
 .page__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   color: var(--navy);
 }
 
-/* ヘッダーは紺の帯。上の文字と、文字だけのボタンは白 */
+/* ヘッダーは紺の帯。上の文字と、ボタンは白 */
 .page__header .page__title,
 .page__header .button--text {
   color: var(--white);
+}
+
+.page__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: var(--radius);
 }
 
 .page__header .button.button--text:disabled {
@@ -39,7 +55,44 @@
 .page__tools {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* 紺の帯の上のボタン：地は透明、文字は白。マウスを載せると、薄く白くなる */
+.page__header .page__tool {
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-color: transparent;
+  background: none;
+  color: var(--white);
+  font-size: 0.875rem;
+}
+
+.page__header .page__tool--outlined {
+  border-color: rgb(255 255 255 / 60%);
+}
+
+.page__header .page__tool--user,
+.page__header .page__tool:hover:not(:disabled),
+.page__header .page__tool[data-state='open'] {
+  background: rgb(255 255 255 / 14%);
+}
+
+.page__header .page__tool:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 60%);
+}
+
+.page__header .page__tool:disabled {
+  color: rgb(255 255 255 / 55%);
+}
+
+.page__divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--space-2);
+  background: rgb(255 255 255 / 30%);
 }
 
 .page__body {
@@ -83,6 +136,11 @@
 }
 
 @media (max-width: 800px) {
+  /* 狭い画面ではボタンが折り返すので、区切りの線は出さない */
+  .page__divider {
+    display: none;
+  }
+
   .page {
     height: auto;
     min-height: 100dvh;
