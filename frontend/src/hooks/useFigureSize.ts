@@ -1,7 +1,7 @@
 import {useState} from 'react';
 
 /** 比べる候補（px）。どれにするか決まったら、この切り替えは外して、決めた値を CSS に書く。 */
-export const FIGURE_SIZES = [320, 340, 360, 380, 400] as const;
+export const FIGURE_SIZES = [320, 340, 360, 380, 400, 420, 440, 460, 480, 500] as const;
 export type FigureSize = (typeof FIGURE_SIZES)[number];
 
 const STORAGE_KEY = 'thesis-chat-figure-size';
