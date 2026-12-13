@@ -18,19 +18,10 @@
   white-space: pre-wrap;
 }
 
-/* AI の発言：だれの発言か分かるよう、小さな見出しと左の線を付ける */
+/* AI の発言：だれの発言か分かるよう、左の線を付ける */
 .message--assistant {
   padding-left: var(--space-4);
   border-left: 2px solid var(--grey-300);
-}
-
-.message--assistant::before {
-  content: 'AI';
-  margin-bottom: calc(-1 * var(--space-2));
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--grey-700);
 }
 
 .message__text {
