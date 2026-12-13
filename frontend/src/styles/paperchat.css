@@ -62,7 +62,7 @@
 
 /* 入力欄が、会話の枠の端までいっぱいに伸びないようにする */
 .paper-talk__chat .composer {
-  margin: 0 10px;
+  margin: 0 50px;
 }
 
 .paper-pages {
@@ -177,6 +177,11 @@
 }
 
 @media (max-width: 800px) {
+  /* 狭い画面では、入力欄が細くなりすぎないよう、余白を小さくする */
+  .paper-talk__chat .composer {
+    margin: 0 10px;
+  }
+
   .paper-talk__body {
     grid-template-columns: 1fr;
     grid-template-rows: 45% 1fr;
