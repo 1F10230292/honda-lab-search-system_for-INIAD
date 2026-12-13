@@ -1,9 +1,11 @@
 import {PanelLeftClose, PanelLeftOpen, X} from 'lucide-react';
-import {useEffect, useRef, useState} from 'react';
+import {type CSSProperties, useEffect, useRef, useState} from 'react';
 import type {KeyChoice} from '../api/postSse';
 import {currentFocus, type Picked} from '../hooks/paperFocus';
+import {useFigureSize} from '../hooks/useFigureSize';
 import {usePaperChat} from '../hooks/usePaperChat';
 import {Composer} from './Composer';
+import {FigureSizePicker} from './FigureSizePicker';
 import {PaperChatLineView} from './PaperChatLineView';
 import {PaperPages} from './PaperPages';
 import {Button} from './ui/Button';
@@ -26,6 +28,8 @@ export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onC
   const chat = usePaperChat(thesisId, conversationId, keyChoice);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [paperShown, setPaperShown] = useState(true);
+  const [figureSize, setFigureSize] = useFigureSize();
+  const bodyStyle = {'--chat-figure-max': `${figureSize}px`} as CSSProperties;
   // 吹き出しは、この窓を開くたびに出す（ボタンを使うか、× で閉じるまで）
   const [tipShown, setTipShown] = useState(true);
   const togglePaper = () => {
@@ -62,12 +66,16 @@ export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onC
           <X size={16} aria-hidden /> 閉じる
         </Button>
       </div>
-      <div className={paperShown ? 'paper-talk__body' : 'paper-talk__body paper-talk__body--chat-only'}>
+      <div
+        className={paperShown ? 'paper-talk__body' : 'paper-talk__body paper-talk__body--chat-only'}
+        style={bodyStyle}
+      >
         {/* 隠している間も、読み込んだページと見ていた場所は残す */}
         <section className="paper-talk__paper" aria-label="論文" hidden={!paperShown}>
           <PaperPages thesisId={thesisId} focus={currentFocus(chat.lines, picked)} />
         </section>
         <section className="paper-talk__chat" aria-label="会話">
+          {!paperShown && <FigureSizePicker size={figureSize} onChoose={setFigureSize} />}
           <div className="paper-chat__log" aria-live="polite">
             {chat.lines.length === 0 && (
               <p className="paper-chat__hint">

@@ -135,6 +135,19 @@
   background: var(--white);
 }
 
+/* 会話だけのとき：画像が窓いっぱいに広がらないよう、幅に上限を付ける（論文と並べているときは、そのまま） */
+.paper-talk__body--chat-only .paper-chat__figure {
+  max-width: min(100%, var(--chat-figure-max, 400px));
+}
+
+.paper-chat__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
 .paper-chat__places {
   display: flex;
   flex-wrap: wrap;
