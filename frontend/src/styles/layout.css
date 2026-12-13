@@ -14,14 +14,9 @@
   min-height: 56px;
   padding: var(--space-2) var(--space-6);
   background: var(--navy);
-  /* 帯の下の線。案 2：白い細い線をはさんで、紺の線（利用者が、案 1 の明るい紺の線と比べている途中） */
-  border-bottom: 1px solid var(--white);
+  /* 帯の下の線：明るい紺の 3px（利用者が、見本の案 1 に決めた） */
+  border-bottom: 3px solid var(--navy-light);
   color: var(--white);
-}
-
-/* 二重線の 2 本目。帯のすぐ下の部分の上に引く */
-.page__header + * {
-  border-top: 3px solid var(--navy);
 }
 
 .page__title {
