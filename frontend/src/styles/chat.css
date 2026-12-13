@@ -7,14 +7,14 @@
   min-width: 0;
 }
 
-/* 自分の発言：薄い青の地に、黒い文字（濃い紺の塗りは、短い文には重い） */
+/* 自分の発言：紺の塗りに、白い文字 */
 .message--user {
   align-self: flex-end;
   max-width: 85%;
   padding: 10px var(--space-4);
   border-radius: var(--radius);
-  background: var(--navy-pale);
-  color: var(--grey-900);
+  background: var(--navy);
+  color: var(--white);
   white-space: pre-wrap;
 }
 
