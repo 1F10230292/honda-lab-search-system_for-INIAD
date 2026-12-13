@@ -148,6 +148,17 @@
   margin-bottom: var(--space-2);
 }
 
+.paper-chat__size-slider {
+  width: min(280px, 50%);
+  accent-color: var(--navy);
+}
+
+.paper-chat__size-value {
+  min-width: 3.5em;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .paper-chat__places {
   display: flex;
   flex-wrap: wrap;
