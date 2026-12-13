@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>見本：チャット欄と入力欄の候補</title>
+<link rel="stylesheet" href="../frontend/node_modules/@fontsource/noto-sans-jp/400.css">
+<link rel="stylesheet" href="../frontend/node_modules/@fontsource/noto-sans-jp/500.css">
+<link rel="stylesheet" href="../frontend/node_modules/@fontsource/noto-sans-jp/700.css">
+<style>
+:root{--navy:#1f3a5f;--navy-dark:#16294a;--navy-pale:#e8edf4;--blue:#1a66c2;--grey-900:#1f2328;--grey-700:#4a5058;--grey-500:#7b828b;--grey-300:#c9ced6;--grey-100:#f3f4f6;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:'Noto Sans JP',sans-serif;color:var(--grey-900);background:var(--grey-100);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+h2{margin:0 0 8px;font-size:1rem}
+.pane{display:flex;flex-direction:column;height:440px;border:1px solid var(--grey-300);background:var(--white)}
+.log{flex:1;display:flex;flex-direction:column;gap:16px;padding:24px;overflow:hidden}
+.log p{margin:0}
+.bar{padding:12px 24px 16px;border-top:1px solid var(--grey-300);background:var(--white)}
+.send{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--navy);border-radius:4px;background:var(--navy);color:var(--white);font:inherit;font-weight:500}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 0 今のまま */
+.now .user{align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:4px;background:var(--navy);color:var(--white)}
+.now .row{display:flex;gap:8px}
+.now .input{flex:1;min-height:40px;padding:8px 12px;border:1px solid var(--grey-300);border-radius:4px;color:var(--grey-500)}
+.now .send{min-height:40px;padding:8px 16px}
+
+/* 1 入力欄だけ */
+.a .user{align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:4px;background:var(--navy);color:var(--white)}
+.box{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border:1px solid var(--grey-500);border-radius:4px;background:var(--white)}
+.box .text{flex:1;min-height:56px;padding:4px 0;color:var(--grey-500)}
+.box .send{width:40px;height:40px;padding:0}
+.hint{margin:6px 0 0;font-size:.75rem;color:var(--grey-700)}
+
+/* 2 入力欄 ＋ 発言 */
+.b .user{align-self:flex-end;max-width:85%;padding:10px 16px;border-radius:4px;background:var(--navy-pale);color:var(--grey-900)}
+.b .ai{padding-left:16px;border-left:2px solid var(--grey-300)}
+.who{display:block;margin-bottom:2px;font-size:.75rem;font-weight:700;color:var(--grey-700)}
+
+/* 3 入力欄を帯の上に */
+.c .user{align-self:flex-end;max-width:85%;padding:10px 16px;border-radius:4px;background:var(--navy-pale);color:var(--grey-900)}
+.c .ai{padding-left:16px;border-left:2px solid var(--grey-300)}
+.c .bar{padding:16px 24px;background:var(--navy-pale);border-top:1px solid var(--grey-300)}
+.c .box{border-color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="grid">
+
+<section><h2>0　今のまま</h2>
+<div class="pane now"><div class="log">
+<p class="user">画像認識を使った卒論はありますか？</p>
+<p>画像認識を使った卒論が 3 件見つかりました。左の一覧をご覧ください。</p>
+<p class="user">医療に関するものに絞ってください</p>
+<p>医療に関する卒論は 2 件です。</p>
+</div><div class="bar"><div class="row"><div class="input">続けて質問する…</div><button class="send">送信</button></div></div></div></section>
+
+<section><h2>1　入力欄だけ変える</h2>
+<div class="pane a"><div class="log">
+<p class="user">画像認識を使った卒論はありますか？</p>
+<p>画像認識を使った卒論が 3 件見つかりました。左の一覧をご覧ください。</p>
+<p class="user">医療に関するものに絞ってください</p>
+<p>医療に関する卒論は 2 件です。</p>
+</div><div class="bar"><div class="box"><div class="text">続けて質問する…</div><button class="send" aria-label="送信"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div><p class="hint">Enter で送信、Shift + Enter で改行</p></div></div></section>
+
+<section><h2>2　入力欄 ＋ 発言の見た目</h2>
+<div class="pane b"><div class="log">
+<p class="user">画像認識を使った卒論はありますか？</p>
+<p class="ai"><span class="who">AI</span>画像認識を使った卒論が 3 件見つかりました。左の一覧をご覧ください。</p>
+<p class="user">医療に関するものに絞ってください</p>
+<p class="ai"><span class="who">AI</span>医療に関する卒論は 2 件です。</p>
+</div><div class="bar"><div class="box"><div class="text">続けて質問する…</div><button class="send" aria-label="送信"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div><p class="hint">Enter で送信、Shift + Enter で改行</p></div></div></section>
+
+<section><h2>3　2 に加えて、入力欄を薄い青の帯に載せる</h2>
+<div class="pane c"><div class="log">
+<p class="user">画像認識を使った卒論はありますか？</p>
+<p class="ai"><span class="who">AI</span>画像認識を使った卒論が 3 件見つかりました。左の一覧をご覧ください。</p>
+<p class="user">医療に関するものに絞ってください</p>
+<p class="ai"><span class="who">AI</span>医療に関する卒論は 2 件です。</p>
+</div><div class="bar"><div class="box"><div class="text">続けて質問する…</div><button class="send" aria-label="送信"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div></section>
+
+</div>
+</body>
+</html>
