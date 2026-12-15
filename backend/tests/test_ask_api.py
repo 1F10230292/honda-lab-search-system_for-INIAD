@@ -139,3 +139,32 @@ def test_progress_says_what_the_ai_is_doing(tmp_path):
     assert all(not text.endswith("…") for text in told)  # 「…」は、画面が付ける
     without_key = statuses(client, message(), headers={})
     assert without_key == ["質問を読んでいます", "「画像認識」を、キーワードで探しています"]
+
+
+def test_abstract_question_is_searched_from_several_angles_in_one_turn(tmp_path):
+    """広い質問では、AI が 1 回の返事でいくつもの検索語を出す。その結果を合わせて答えられる。"""
+    from pydantic_ai.messages import ModelResponse, ToolCallPart, ToolReturnPart
+    from pydantic_ai.models.function import FunctionModel
+
+    from app.agents.engine import PydanticAiEngine
+    from app.agents.prompts import SEARCH_INSTRUCTIONS
+
+    # 質問の言葉（エンタメ）では 1 件も出ない。言い換えた検索語で、はじめて見つかる
+    angles, requests = ["画像認識", "研究 その1", "その2 その3"], []
+
+    def respond(messages, info):
+        requests.append(len(messages))
+        if not any(isinstance(p, ToolReturnPart) for m in messages for p in m.parts):
+            calls = [ToolCallPart("search_theses", {"query": angle}) for angle in angles]
+            return ModelResponse(parts=calls)
+        return ModelResponse(
+            parts=[ToolCallPart(info.output_tools[0].name, picks(["T002", "T001"]))]
+        )
+
+    client, _ = make_client(tmp_path, PydanticAiEngine(lambda key, model: FunctionModel(respond)))
+    told = statuses(client, message("エンタメ"))
+    assert all(any(angle in text for text in told) for angle in angles)
+    events, _ = ask(client, message("エンタメ"))
+    assert [card["thesis"]["id"] for card in events[1][1]["cards"]] == ["T002", "T001"]
+    assert len(requests) == 4  # 1 つの質問で AI を呼ぶのは 2 回（検索語をまとめて出す → 答える）
+    assert "抽象的な質問のルール" in SEARCH_INSTRUCTIONS
