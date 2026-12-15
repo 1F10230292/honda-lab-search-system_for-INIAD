@@ -9,7 +9,7 @@ export function toChatItems(turns: HistoryTurn[]): ChatItem[] {
     {
       id: newId(),
       role: 'assistant',
-      status: '',
+      steps: [],
       texts: turn.texts,
       cards: turn.cards,
       question: turn.heading,
@@ -32,7 +32,7 @@ export function toPaperLines(turns: PaperHistoryTurn[]): PaperChatLine[] {
       text: turn.answer,
       marks: turn.marks,
       highlights: turn.highlights,
-      status: '',
+      steps: [],
       error: turn.error,
     },
   ]);

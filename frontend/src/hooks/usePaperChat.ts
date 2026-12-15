@@ -14,7 +14,7 @@ export type PaperChatLine =
       text: string;
       marks: Record<string, Mark>;
       highlights: Highlight[];
-      status: string;
+      steps: string[];
       error: string;
     };
 
@@ -26,13 +26,13 @@ const MAX_TEXT = 4000;
 function applyEvent(line: AssistantLine, event: PaperChatEvent): AssistantLine {
   switch (event.type) {
     case 'status':
-      return {...line, status: event.text};
+      return {...line, steps: [...line.steps, event.text]};
     case 'answer':
-      return {...line, status: '', text: event.text, marks: event.marks, highlights: event.highlights};
+      return {...line, steps: [], text: event.text, marks: event.marks, highlights: event.highlights};
     case 'error':
-      return {...line, status: '', error: event.message};
+      return {...line, steps: [], error: event.message};
     case 'done':
-      return {...line, status: ''};
+      return {...line, steps: []};
   }
 }
 
@@ -63,7 +63,7 @@ export function usePaperChat(thesisId: string, conversationId: string, key: KeyC
       text: '',
       marks: {},
       highlights: [],
-      status: '',
+      steps: [],
       error: '',
     };
     const history = toHistory(lines);

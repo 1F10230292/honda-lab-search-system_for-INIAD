@@ -29,9 +29,54 @@
   white-space: pre-wrap;
 }
 
-.message__status {
+/* 答えを待っている間の進み具合。終わった段階は薄く、いまの段階は濃く */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   margin: 0;
-  color: var(--grey-700);
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.progress__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--grey-500);
+}
+
+.progress__step svg {
+  flex: none;
+}
+
+.progress__step--now {
+  color: var(--grey-900);
+  font-weight: 500;
+}
+
+/* いまの段階の印。止まっていないことが分かるよう、濃さをゆっくり変える */
+.progress__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: var(--navy);
+  animation: progress-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes progress-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress__dot {
+    animation: none;
+  }
 }
 
 .message__error {

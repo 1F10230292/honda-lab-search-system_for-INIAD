@@ -8,15 +8,15 @@ const MAX_TEXT = 2000;
 export function applyEvent(item: AssistantItem, event: AskEvent): AssistantItem {
   switch (event.type) {
     case 'status':
-      return {...item, status: event.text};
+      return {...item, steps: [...item.steps, event.text]};
     case 'text':
-      return {...item, status: '', texts: [...item.texts, event.text]};
+      return {...item, steps: [], texts: [...item.texts, event.text]};
     case 'cards':
-      return {...item, status: '', cards: event.cards, question: event.question, source: event.source};
+      return {...item, steps: [], cards: event.cards, question: event.question, source: event.source};
     case 'error':
-      return {...item, status: '', error: event.message};
+      return {...item, steps: [], error: event.message};
     case 'done':
-      return {...item, status: '', turnId: event.turn_id, detail: event.detail, done: true};
+      return {...item, steps: [], turnId: event.turn_id, detail: event.detail, done: true};
   }
 }
 

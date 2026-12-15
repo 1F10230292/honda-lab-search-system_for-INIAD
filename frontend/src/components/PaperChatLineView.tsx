@@ -1,6 +1,7 @@
 import {markImageUrl} from '../api/paperChatApi';
 import {splitAnswer} from '../hooks/answerParts';
 import type {PaperChatLine} from '../hooks/usePaperChat';
+import {ProgressSteps} from './ProgressSteps';
 import {Button} from './ui/Button';
 
 type PaperChatLineViewProps = {
@@ -39,11 +40,7 @@ export function PaperChatLineView({line, thesisId, onShow}: PaperChatLineViewPro
           ))}
         </div>
       )}
-      {line.status !== '' && (
-        <p className="message__status" role="status">
-          {line.status}…
-        </p>
-      )}
+      <ProgressSteps steps={line.steps} />
       {line.error !== '' && (
         <p className="message__error" role="alert">
           {line.error}

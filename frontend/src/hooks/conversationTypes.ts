@@ -5,7 +5,8 @@ export type UserItem = {id: string; role: 'user'; text: string};
 export type AssistantItem = {
   id: string;
   role: 'assistant';
-  status: string;
+  /** 答えを待っている間の進み具合（古い順）。答えが届いたら空にする */
+  steps: string[];
   texts: string[];
   cards: ThesisCard[];
   /** 一覧の見出しに使う。探した言葉と、「あなたの質問」 */
@@ -29,7 +30,7 @@ export function emptyAssistant(): AssistantItem {
   return {
     id: newId(),
     role: 'assistant',
-    status: '',
+    steps: [],
     texts: [],
     cards: [],
     question: '',

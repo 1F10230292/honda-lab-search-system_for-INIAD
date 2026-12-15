@@ -10,7 +10,7 @@ const answer = (id: string, highlights: Highlight[]): PaperChatLine => ({
   text: 't',
   marks: {},
   highlights,
-  status: '',
+  steps: [],
   error: '',
 });
 

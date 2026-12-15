@@ -1,6 +1,7 @@
 import type {EventKind} from '../api/askTypes';
 import type {AssistantItem} from '../hooks/conversationTypes';
 import {AnswerFooter} from './AnswerFooter';
+import {ProgressSteps} from './ProgressSteps';
 
 type AssistantMessageProps = {
   item: AssistantItem;
@@ -18,11 +19,7 @@ export function AssistantMessage({item, onRate}: AssistantMessageProps) {
           {text}
         </p>
       ))}
-      {item.status !== '' && (
-        <p className="message__status" role="status">
-          {item.status}…
-        </p>
-      )}
+      <ProgressSteps steps={item.steps} />
       {item.error !== '' && (
         <p className="message__error" role="alert">
           {item.error}

@@ -123,9 +123,12 @@ def events_of(response):
 def test_ai_sees_figures_and_answer_carries_marks(setup):
     client, data_dir, seen, thesis, _ = setup
     events = events_of(chat(client, thesis.id))
-    assert [event["type"] for event in events] == ["status", "status", "status", "answer", "done"]
-    assert events[2]["text"] == "図1、p.2 を見ています"
-    answer = events[3]
+    told = [event["text"] for event in events if event["type"] == "status"]
+    assert told[0] == "論文を開いています" and "ページ" in told[1]
+    assert "図1、p.2 の画像を見ています" in told
+    assert told[-1] == "答えの根拠の場所を、論文の中で確かめています"
+    assert [event["type"] for event in events[-2:]] == ["answer", "done"]
+    answer = events[-2]
     assert "**" not in answer["text"]
     # 一覧に無い図（図77）の印は、画像に結び付けない
     assert answer["marks"] == {"[[図1]]": {"kind": "figure", "number": 0}}
@@ -201,7 +204,7 @@ def test_formula_can_be_shown_with_a_mark():
 
 def test_paper_chat_history_is_kept_for_the_owner_only(setup):
     client, _, _, thesis, _ = setup
-    answer = events_of(chat(client, thesis.id))[3]
+    answer = events_of(chat(client, thesis.id))[-2]
     assert client.get("/api/history/papers").json()[0] | {"updated_at": ""} == {
         "thesis_id": thesis.id,
         "title": "公開の卒論",

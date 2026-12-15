@@ -27,6 +27,7 @@ from app.services.highlights import build_highlights, quotes_in, strip_quotes
 from app.services.paper_chat_text import paper_material, resolve_marks, tidy
 from app.services.paper_reader import PaperReader
 from app.services.paper_registry import PaperRegistry
+from app.services.progress import Progress
 
 Paper = tuple[ThesisRecord, FileStamp]
 Saver = Callable[[SavedPaperTurn], None]
@@ -92,35 +93,29 @@ async def _answer(
 ) -> AsyncIterator[PaperChatEvent]:
     thesis, stamp = paper
     path = ctx.registry.files.path(thesis.id)
-    yield StatusEvent(text="論文を読んでいます")
+    yield StatusEvent(text="論文を開いています")
     content = await ctx.reader.content(thesis.id, path, stamp)
-    # AI が画像を見始めたことを、答えを待っている間に画面へ知らせる
-    notices: asyncio.Queue[StatusEvent | None] = asyncio.Queue()
+    yield StatusEvent(text=f"論文の本文（{len(content.pages)} ページ）を AI に渡しました")
+    progress: Progress[tuple[str, int]] = Progress()
 
+    # AI が画像を見始めたことを、答えを待っている間に画面へ知らせる
     def notify(names: list[str]) -> None:
-        notices.put_nowait(StatusEvent(text=f"{'、'.join(names)} を見ています"))
+        progress.say(f"{'、'.join(names)} の画像を見ています")
 
     viewer = FigureViewer(ctx.reader, thesis.id, path, stamp, content, notify)
     history = "\n".join(
         f"{'学生' if line.role == 'user' else 'AI'}: {line.text}" for line in request.history
     )
     job = PaperChatJob(paper_material(thesis.title, content), history, request.question, viewer)
-
-    async def work() -> tuple[str, int]:
-        try:
-            return await ctx.ask.engine.paper_chat(api_key, ctx.ask.model_name(), job)
-        finally:
-            notices.put_nowait(None)
-
-    task = asyncio.create_task(work())
+    progress.say("質問に関係するところを、AI が探しています")
     try:
-        yield StatusEvent(text="考えています")
-        while (notice := await notices.get()) is not None:
-            yield notice
-        text, record.tokens = await task
+        work = ctx.ask.engine.paper_chat(api_key, ctx.ask.model_name(), job)
+        async for status in progress.follow(work):
+            yield status
+        text, record.tokens = progress.result
     finally:
-        task.cancel()
         record.viewed = viewer.viewed
+    yield StatusEvent(text="答えの根拠の場所を、論文の中で確かめています")
     raw = tidy(text)
     marks = resolve_marks(raw, content)
     located = await ctx.reader.locate(path, quotes_in(raw))
