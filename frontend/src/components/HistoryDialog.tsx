@@ -35,6 +35,7 @@ export function HistoryDialog({onOpenConversation, onOpenPaperChat, onClose}: Hi
   const empty = conversations !== null && conversations.length === 0 && paperChats.length === 0;
   return (
     <Dialog title="履歴" className="history" onClose={onClose}>
+      <p className="dialog__text">最後に話してから 30 日たった会話は、自動で消えます。</p>
       {history.error !== '' && <p className="message__error">{history.error}</p>}
       {conversations === null && history.error === '' && <p className="dialog__text">読み込んでいます…</p>}
       {empty && <p className="dialog__text">まだ、履歴はありません。</p>}

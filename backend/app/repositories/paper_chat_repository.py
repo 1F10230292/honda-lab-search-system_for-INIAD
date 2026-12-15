@@ -55,3 +55,15 @@ class PaperChatRepository:
             connection.execute(
                 "DELETE FROM paper_chat_turns WHERE user_id=? AND thesis_id=?", (user_id, thesis_id)
             )
+
+    def delete_idle_since(self, cutoff: str) -> int:
+        """最後に話したのが cutoff より前の会話（利用者と論文の組）を、丸ごと消す（F-S74）。"""
+        idle = (
+            "SELECT user_id, thesis_id FROM paper_chat_turns "
+            "GROUP BY user_id, thesis_id HAVING MAX(created_at) < ?"
+        )
+        with self._database.connect() as connection:
+            done = connection.execute(
+                f"DELETE FROM paper_chat_turns WHERE (user_id, thesis_id) IN ({idle})", (cutoff,)
+            ).rowcount
+        return int(done)

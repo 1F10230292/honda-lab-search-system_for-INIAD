@@ -146,3 +146,26 @@ def test_admin_can_reset_and_delete_but_not_read(tmp_path):
     assert admin.delete(f"/api/admin/users/{rows[0]['id']}").status_code == 200
     assert student.get("/api/account/me").json()["logged_in"] is False
     assert admin.get("/api/admin/users").json() == []
+
+
+def test_history_is_deleted_30_days_after_the_last_turn(tmp_path):
+    from datetime import datetime, timedelta
+
+    app = make_app(tmp_path)
+    alice = sign_in(TestClient(app), "alice")
+    assert ask(alice).status_code == 200
+    history, later = app.state.history, datetime.now() + timedelta(days=29)
+    assert history.expire(later) == 0
+    assert len(alice.get("/api/history").json()) == 1
+    assert history.expire(later + timedelta(days=2)) == 1
+    assert alice.get("/api/history").json() == []
+    assert alice.get("/api/history/conv-0001").status_code == 404
+    # 研究用の利用記録は、消さない
+    assert (tmp_path / "logs").exists() and any((tmp_path / "logs").iterdir())
+
+
+def test_history_is_cleaned_when_the_server_starts(tmp_path):
+    app = make_app(tmp_path)
+    with TestClient(app) as client:
+        assert ask(sign_in(client, "alice")).status_code == 200
+        assert len(client.get("/api/history").json()) == 1  # 新しい会話は、起動時の掃除で消えない

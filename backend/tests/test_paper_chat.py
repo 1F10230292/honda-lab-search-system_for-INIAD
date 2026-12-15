@@ -228,3 +228,16 @@ def test_paper_chat_history_is_kept_for_the_owner_only(setup):
     client.app.state.ask_context.theses.update(thesis.id, {"restricted": False})
     assert client.delete(f"/api/history/papers/{thesis.id}").status_code == 200
     assert client.get(f"/api/history/papers/{thesis.id}").json()["turns"] == []
+
+
+def test_paper_chat_history_is_deleted_30_days_after_the_last_turn(setup):
+    from datetime import datetime, timedelta
+
+    client, _, _, thesis, _ = setup
+    chat(client, thesis.id)
+    history, later = client.app.state.history, datetime.now() + timedelta(days=29)
+    assert history.expire(later) == 0
+    assert len(client.get("/api/history/papers").json()) == 1
+    assert history.expire(later + timedelta(days=2)) == 1
+    assert client.get("/api/history/papers").json() == []
+    assert client.get(f"/api/history/papers/{thesis.id}").json()["turns"] == []

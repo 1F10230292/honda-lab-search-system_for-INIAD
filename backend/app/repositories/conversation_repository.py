@@ -83,6 +83,18 @@ class ConversationRepository:
                 )
         return done > 0
 
+    def delete_idle_since(self, cutoff: str) -> int:
+        """最後に話したのが cutoff より前の会話を、だれのものでも消す（F-S74）。消した数を返す。"""
+        idle = "SELECT id FROM conversations WHERE updated_at < ?"
+        with self._database.connect() as connection:
+            connection.execute(
+                f"DELETE FROM conversation_turns WHERE conversation_id IN ({idle})", (cutoff,)
+            )
+            done = connection.execute(
+                "DELETE FROM conversations WHERE updated_at < ?", (cutoff,)
+            ).rowcount
+        return int(done)
+
     def delete_all(self, user_id: str) -> None:
         own = "SELECT id FROM conversations WHERE user_id=?"
         with self._database.connect() as connection:

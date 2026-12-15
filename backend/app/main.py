@@ -1,5 +1,6 @@
 """サーバーの組み立て。起動: uvicorn app.main:app --port 8600"""
 
+import asyncio
 from collections.abc import AsyncIterator, Callable
 from concurrent.futures import Executor
 from contextlib import asynccontextmanager
@@ -56,6 +57,15 @@ from app.services.search_session import Embedder
 from app.services.student_auth import StudentAuth
 from app.services.usage_service import UsageService
 
+EXPIRE_EVERY_SECONDS = 3600
+
+
+async def _expire_history_forever(history: HistoryService) -> None:
+    """起動したときと、そのあと 1 時間ごとに、古い履歴を消す（動かし続けても消えるように）。"""
+    while True:
+        await asyncio.to_thread(history.expire)
+        await asyncio.sleep(EXPIRE_EVERY_SECONDS)
+
 
 def create_app(
     paths: DataPaths | None = None,
@@ -73,7 +83,9 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         renderer.warm_up()
+        cleaner = asyncio.create_task(_expire_history_forever(app.state.history))
         yield
+        cleaner.cancel()
         renderer.close()
 
     app = FastAPI(

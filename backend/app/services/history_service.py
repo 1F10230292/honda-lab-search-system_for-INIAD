@@ -1,6 +1,7 @@
 """会話の履歴を、画面に出す形にする。卒論と論文は、見るたびに、いま出してよいかを確かめ直す。"""
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 
 from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.paper_chat_repository import PaperChatRepository
@@ -18,6 +19,9 @@ from app.services.cards import cards_without_ai
 from app.services.paper_registry import PaperRegistry
 from app.services.public_view import to_public
 
+# 最後に話してから、この日数を過ぎた会話は消す（F-S74。1 か月を 30 日と数える）
+KEEP_DAYS = 30
+
 
 @dataclass(frozen=True)
 class HistoryService:
@@ -25,6 +29,13 @@ class HistoryService:
     paper_chats: PaperChatRepository
     theses: ThesisRepository
     registry: PaperRegistry
+
+    def expire(self, now: datetime | None = None) -> int:
+        """古い会話を、全員の分まとめて消す。研究用の利用記録（logs）は、ここでは消さない。"""
+        moment = (now or datetime.now()).astimezone() - timedelta(days=KEEP_DAYS)
+        cutoff = moment.isoformat(timespec="seconds")
+        searched = self.conversations.delete_idle_since(cutoff)
+        return searched + self.paper_chats.delete_idle_since(cutoff)
 
     def detail(self, user_id: str, conversation_id: str) -> ConversationDetail | None:
         turns = self.conversations.turns(user_id, conversation_id)
