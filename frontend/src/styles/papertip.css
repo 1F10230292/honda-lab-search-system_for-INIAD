@@ -49,10 +49,12 @@
   right: 172px;
 }
 
-/* 会話の下、入力欄の上に出す。三角は、上の会話を指す */
+/* 自分の質問（紺の吹き出し）のすぐ下に、右寄せで出す。三角は、上の質問を指す */
 .chat__tip {
   position: relative;
-  margin-bottom: var(--space-3);
+  align-self: flex-end;
+  max-width: 100%;
+  margin-top: -6px;
 }
 
 .chat__tip::before {

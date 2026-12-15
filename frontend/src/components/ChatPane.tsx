@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {Fragment, useEffect, useRef} from 'react';
 import type {EventKind} from '../api/askTypes';
 import type {ChatItem} from '../hooks/conversationTypes';
 import {resultTargets} from '../hooks/resultsView';
@@ -34,7 +34,8 @@ export function ChatPane({items, busy, examples, onSend, onRate, shownId, onPick
   const targets = resultTargets(items);
   // 見直せる結果が 2 つ以上になったら、前の結果に戻れることを知らせる
   const tip = useTipOnce('thesis-chat-pick-tip');
-  const canLookBack = new Set(Object.values(targets)).size >= 2;
+  // 吹き出しは、1 つ前の「押せる質問」に付ける（いちばん新しい質問は、押しても変わらないため）
+  const tipItemId = items.filter(item => item.role === 'user' && targets[item.id] !== undefined).at(-2)?.id;
   const pick = (itemId: string) => {
     const answerId = targets[itemId];
     return answerId === undefined ? undefined : () => onPick(answerId);
@@ -58,7 +59,14 @@ export function ChatPane({items, busy, examples, onSend, onRate, shownId, onPick
               shown={item.id === shownId}
             />
           ) : (
-            <UserMessage key={item.id} text={item.text} onPick={pick(item.id)} shown={targets[item.id] === shownId} />
+            <Fragment key={item.id}>
+              <UserMessage text={item.text} onPick={pick(item.id)} shown={targets[item.id] === shownId} />
+              {tip.open && item.id === tipItemId && (
+                <Tip className="chat__tip" onClose={tip.close}>
+                  前の質問や返事を押すと、そのときの論文を見直せます
+                </Tip>
+              )}
+            </Fragment>
           ),
         )}
         {!started && examples.length > 0 && (
@@ -73,11 +81,6 @@ export function ChatPane({items, busy, examples, onSend, onRate, shownId, onPick
         <div ref={bottom} />
       </div>
       <div className="chat__composer">
-        {tip.open && canLookBack && (
-          <Tip className="chat__tip" onClose={tip.close}>
-            前の質問や返事を押すと、そのときの論文を見直せます
-          </Tip>
-        )}
         <Composer
           disabled={busy}
           placeholder={started ? '続けて質問する…' : '例：画像認識を使った研究を知りたい'}
