@@ -63,7 +63,7 @@ export function ChatPane({items, busy, examples, onSend, onRate, shownId, onPick
               <UserMessage text={item.text} onPick={pick(item.id)} shown={targets[item.id] === shownId} />
               {tip.open && item.id === tipItemId && (
                 <Tip className="chat__tip" onClose={tip.close}>
-                  前の質問や返事を押すと、そのときの論文を見直せます
+                  クリックすると検索結果を見直せます
                 </Tip>
               )}
             </Fragment>

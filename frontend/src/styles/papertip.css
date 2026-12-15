@@ -55,8 +55,20 @@
   align-self: flex-end;
   max-width: 100%;
   margin-top: -6px;
+  background: var(--results-bg);
+  color: var(--navy);
 }
 
+/* 紺の質問と見分けられるよう、論文の一覧の背景と同じ薄い青にする */
 .chat__tip::before {
   right: 28px;
+  border-bottom-color: var(--results-bg);
+}
+
+.chat__tip .tip__close {
+  color: var(--navy);
+}
+
+.chat__tip .tip__close:focus-visible {
+  outline-color: var(--navy);
 }
