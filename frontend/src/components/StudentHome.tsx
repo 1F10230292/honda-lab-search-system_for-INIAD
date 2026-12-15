@@ -32,6 +32,9 @@ export function StudentHome({loginId, onLogOut}: StudentHomeProps) {
   const [reading, setReading] = useState<Paper | null>(null);
   const [talking, setTalking] = useState<Paper | null>(null);
   const [panel, setPanel] = useState<Panel>('none');
+  // 前の発言を押して選んだ回答。新しく質問したら、いちばん新しい回答に戻す
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const view = pickResults(chat.items, pickedId);
 
   useEffect(() => {
     fetchConfig().then(setConfig, () => setConfig(NO_CONFIG));
@@ -66,10 +69,15 @@ export function StudentHome({loginId, onLogOut}: StudentHomeProps) {
           items={chat.items}
           busy={chat.busy || config === null || !key.decided}
           examples={config?.examples ?? []}
-          onSend={chat.sendMessage}
+          onSend={text => {
+            setPickedId(null);
+            chat.sendMessage(text);
+          }}
           onRate={record}
+          shownId={view.kind === 'cards' ? view.item.id : ''}
+          onPick={setPickedId}
         />
-        <ResultsPane view={pickResults(chat.items)} canChat={key.hasAi} onEvent={record} />
+        <ResultsPane view={view} canChat={key.hasAi} onEvent={record} />
       </main>
       {reading !== null && <PaperViewer thesisId={reading.thesisId} title={reading.title} onClose={() => setReading(null)} />}
       {talking !== null && (

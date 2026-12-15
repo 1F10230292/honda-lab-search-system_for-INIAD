@@ -1,8 +1,10 @@
 import {useEffect, useRef} from 'react';
 import type {EventKind} from '../api/askTypes';
 import type {ChatItem} from '../hooks/conversationTypes';
+import {resultTargets} from '../hooks/resultsView';
 import {AssistantMessage} from './AssistantMessage';
 import {Composer} from './Composer';
+import {UserMessage} from './UserMessage';
 import {Button} from './ui/Button';
 
 type ChatPaneProps = {
@@ -11,18 +13,27 @@ type ChatPaneProps = {
   examples: string[];
   onSend: (text: string) => void;
   onRate: (turnId: string, kind: Extract<EventKind, 'good' | 'bad'>) => void;
+  /** いま一覧に出している回答の id（無ければ空）。 */
+  shownId: string;
+  /** 発言を押して、そのときの論文を一覧に出す。 */
+  onPick: (answerId: string) => void;
 };
 
 const GREETING = 'どのようなことを検索したいですか？';
 
 /** 画面の右側。AI とのやり取りと、いちばん下の入力欄。 */
-export function ChatPane({items, busy, examples, onSend, onRate}: ChatPaneProps) {
+export function ChatPane({items, busy, examples, onSend, onRate, shownId, onPick}: ChatPaneProps) {
   const bottom = useRef<HTMLDivElement>(null);
   useEffect(() => {
     bottom.current?.scrollIntoView({block: 'nearest'});
   }, [items]);
 
   const started = items.length > 0;
+  const targets = resultTargets(items);
+  const pick = (itemId: string) => {
+    const answerId = targets[itemId];
+    return answerId === undefined ? undefined : () => onPick(answerId);
+  };
 
   return (
     <section className="chat" aria-label="会話">
@@ -34,11 +45,15 @@ export function ChatPane({items, busy, examples, onSend, onRate}: ChatPaneProps)
         )}
         {items.map(item =>
           item.role === 'assistant' ? (
-            <AssistantMessage key={item.id} item={item} onRate={kind => onRate(item.turnId, kind)} />
+            <AssistantMessage
+              key={item.id}
+              item={item}
+              onRate={kind => onRate(item.turnId, kind)}
+              onPick={pick(item.id)}
+              shown={item.id === shownId}
+            />
           ) : (
-            <p key={item.id} className="message message--user">
-              {item.text}
-            </p>
+            <UserMessage key={item.id} text={item.text} onPick={pick(item.id)} shown={targets[item.id] === shownId} />
           ),
         )}
         {!started && examples.length > 0 && (

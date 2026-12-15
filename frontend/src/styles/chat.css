@@ -24,6 +24,41 @@
   border-left: 2px solid var(--grey-300);
 }
 
+/* 押すと、そのときの論文を一覧に出す発言。ボタンの見た目を消して、発言の見た目のままにする */
+.message--pick {
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.message--assistant.message--pick {
+  background: none;
+  color: inherit;
+}
+
+.message--user.message--pick {
+  border-left: 0;
+}
+
+.message--pick:hover .message__text,
+.message--user.message--pick:hover {
+  text-decoration: underline;
+}
+
+/* いま一覧に出しているときの発言：AI の側は、左の線を紺で太くする。自分の側は、外側に線を引く */
+.message--assistant.message--pick[aria-pressed='true'] {
+  border-left: 4px solid var(--navy);
+  font-weight: 700;
+}
+
+.message--user.message--pick[aria-pressed='true'] {
+  outline: 2px solid var(--navy-light);
+  outline-offset: 2px;
+}
+
 .message__text {
   margin: 0;
   white-space: pre-wrap;

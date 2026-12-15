@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest';
 import {emptyAssistant, type ChatItem} from './conversationTypes';
-import {pickResults} from './resultsView';
+import {pickResults, resultTargets} from './resultsView';
 
 const card = {
   thesis: {
@@ -25,4 +25,26 @@ test('文章だけの回答が続いても、前に出した論文を出し続�
   const shown = {...emptyAssistant(), cards: [card]};
   const items: ChatItem[] = [shown, {...emptyAssistant(), texts: ['説明']}];
   expect(pickResults(items)).toEqual({kind: 'cards', item: shown});
+});
+
+test('前の発言を選ぶと、そのときの論文を出す。選んだものが無ければ、いちばん新しいもの', () => {
+  const first = {...emptyAssistant(), cards: [card], done: true};
+  const second = {...emptyAssistant(), cards: [card], done: true};
+  expect(pickResults([first, second], first.id)).toEqual({kind: 'cards', item: first});
+  expect(pickResults([first, second], 'none')).toEqual({kind: 'cards', item: second});
+});
+
+test('質問は次の回答に結び付く。論文を出していない回答と、途中の回答は押せない', () => {
+  const answer = {...emptyAssistant(), cards: [card], done: true};
+  const textOnly = {...emptyAssistant(), texts: ['説明'], done: true};
+  const running = {...emptyAssistant(), cards: [card]};
+  const items: ChatItem[] = [
+    {id: 'q1', role: 'user', text: 'a'},
+    answer,
+    {id: 'q2', role: 'user', text: 'b'},
+    textOnly,
+    {id: 'q3', role: 'user', text: 'c'},
+    running,
+  ];
+  expect(resultTargets(items)).toEqual({q1: answer.id, [answer.id]: answer.id});
 });
