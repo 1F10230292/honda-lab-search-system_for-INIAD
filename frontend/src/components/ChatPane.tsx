@@ -2,10 +2,12 @@ import {useEffect, useRef} from 'react';
 import type {EventKind} from '../api/askTypes';
 import type {ChatItem} from '../hooks/conversationTypes';
 import {resultTargets} from '../hooks/resultsView';
+import {useTipOnce} from '../hooks/useTipOnce';
 import {AssistantMessage} from './AssistantMessage';
 import {Composer} from './Composer';
 import {UserMessage} from './UserMessage';
 import {Button} from './ui/Button';
+import {Tip} from './ui/Tip';
 
 type ChatPaneProps = {
   items: ChatItem[];
@@ -30,6 +32,9 @@ export function ChatPane({items, busy, examples, onSend, onRate, shownId, onPick
 
   const started = items.length > 0;
   const targets = resultTargets(items);
+  // 見直せる結果が 2 つ以上になったら、前の結果に戻れることを知らせる
+  const tip = useTipOnce('thesis-chat-pick-tip');
+  const canLookBack = new Set(Object.values(targets)).size >= 2;
   const pick = (itemId: string) => {
     const answerId = targets[itemId];
     return answerId === undefined ? undefined : () => onPick(answerId);
@@ -68,6 +73,11 @@ export function ChatPane({items, busy, examples, onSend, onRate, shownId, onPick
         <div ref={bottom} />
       </div>
       <div className="chat__composer">
+        {tip.open && canLookBack && (
+          <Tip className="chat__tip" onClose={tip.close}>
+            前の質問や返事を押すと、そのときの論文を見直せます
+          </Tip>
+        )}
         <Composer
           disabled={busy}
           placeholder={started ? '続けて質問する…' : '例：画像認識を使った研究を知りたい'}

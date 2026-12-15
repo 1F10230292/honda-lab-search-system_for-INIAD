@@ -1,10 +1,5 @@
-/* 窓を開くたびに出す吹き出し。「論文を隠す」ボタンの下に出し、上向きの三角でボタンを指す。
-   窓からはみ出さないよう、右はしをそろえる */
-.paper-talk__tip {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 1;
+/* 使い方を知らせる吹き出し（ui/Tip）。見た目は 1 種類：紺の地に白い文字、三角で相手を指す */
+.tip {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -14,21 +9,21 @@
   background: var(--navy);
   color: var(--white);
   font-size: 0.875rem;
-  white-space: nowrap;
 }
 
-.paper-talk__tip::before {
+.tip::before {
   content: '';
   position: absolute;
   top: -6px;
-  right: 172px;
   border: 6px solid transparent;
   border-top: 0;
   border-bottom-color: var(--navy);
 }
 
-.paper-talk__tip-close {
+.tip__close {
   display: inline-flex;
+  flex: none;
+  margin-left: auto;
   padding: 2px;
   border: 0;
   border-radius: var(--radius);
@@ -37,6 +32,29 @@
   cursor: pointer;
 }
 
-.paper-talk__tip-close:focus-visible {
+.tip__close:focus-visible {
   outline-color: var(--white);
+}
+
+/* 「論文を隠す」ボタンの下に出す。窓からはみ出さないよう、右はしをそろえる */
+.paper-talk__tip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.paper-talk__tip::before {
+  right: 172px;
+}
+
+/* 会話の下、入力欄の上に出す。三角は、上の会話を指す */
+.chat__tip {
+  position: relative;
+  margin-bottom: var(--space-3);
+}
+
+.chat__tip::before {
+  right: 28px;
 }

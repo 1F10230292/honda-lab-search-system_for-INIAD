@@ -9,6 +9,7 @@ import {FigureSizePicker} from './FigureSizePicker';
 import {PaperChatLineView} from './PaperChatLineView';
 import {PaperPages} from './PaperPages';
 import {Button} from './ui/Button';
+import {Tip} from './ui/Tip';
 import {Dialog} from './ui/Dialog';
 
 type PaperChatDialogProps = {
@@ -51,12 +52,9 @@ export function PaperChatDialog({thesisId, title, conversationId, keyChoice, onC
     <Dialog title={`この論文について質問する：${title}`} className="paper-talk" onClose={onClose}>
       <div className="paper-talk__tools">
         {tipShown && (
-          <p id="paper-hide-tip" className="paper-talk__tip" role="note">
+          <Tip id="paper-hide-tip" className="paper-talk__tip" onClose={() => setTipShown(false)}>
             論文を隠すと、チャットを大きくできます
-            <button type="button" className="paper-talk__tip-close" aria-label="案内を閉じる" onClick={() => setTipShown(false)}>
-              <X size={14} aria-hidden />
-            </button>
-          </p>
+          </Tip>
         )}
         <Button onClick={togglePaper} aria-describedby={tipShown ? 'paper-hide-tip' : undefined}>
           {paperShown ? <PanelLeftClose size={16} aria-hidden /> : <PanelLeftOpen size={16} aria-hidden />}
