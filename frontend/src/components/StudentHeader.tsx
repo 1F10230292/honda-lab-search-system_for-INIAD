@@ -20,7 +20,7 @@ export function StudentHeader({loginId, busy, onHistory, onNewChat, onEditKey, o
         <span className="page__mark" aria-hidden>
           <Search size={18} />
         </span>
-        論文検索
+        本多ラボ・卒論検索
       </h1>
       <div className="page__tools">
         <Button className="page__tool" onClick={onHistory} disabled={busy}>

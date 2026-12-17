@@ -24,7 +24,7 @@ export function StudentLogin({error, onSubmit}: StudentLoginProps) {
   };
   return (
     <div className="admin-gate">
-      <h1 className="page__title">論文検索</h1>
+      <h1 className="page__title">本多ラボ・卒論検索</h1>
       <Card className="admin-login">
         <h2 className="admin-login__title">{isSignup ? 'ID とパスワードを決める' : 'ログイン'}</h2>
         {isSignup && (

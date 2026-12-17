@@ -21,6 +21,27 @@ npm run build
 - pip が証明書のエラーで止まる PC では、`pip install` に `--use-feature=truststore` を付けます。
 - 画面を直したあとは、`frontend` で `npm run build` をやり直します。
 
+### conda を使う場合
+
+Python も Node.js も conda で入るので、ほかに入れるものはありません。「Anaconda Prompt」で、このフォルダに移動してから、上の手順の代わりに次を実行します。
+
+```powershell
+conda create -n thesis --override-channels -c conda-forge python=3.11 nodejs=22
+conda activate thesis
+cd backend
+python -m pip install -r requirements.txt
+cd ..\frontend
+npm install
+npm run build
+```
+
+- 起動は、下の「2. 起動する」の「conda を使う場合」を見てください（`.bat` は使えません）。
+- 証明書のエラー（`CERTIFICATE_VERIFY_FAILED`）で止まる PC では、証明書の確認は切らずに、Windows の証明書を使わせます。conda は先に `conda config --set ssl_verify truststore` を実行し、pip は `--use-feature=truststore` を付けます。
+
+### 卒論のデータについて
+
+卒論のデータ（CSV・論文 PDF・データベース）は、このリポジトリに入っていません。最初は空なので、「3. 最初の設定」で登録します。
+
 ## 2. 起動する
 
 フォルダの中の、どちらかをダブルクリックします。
@@ -35,6 +56,18 @@ npm run build
 
 - ほかの PC から開けないときは、Windows のファイアウォールでポート 8600 を許可します。
 - 8600 をほかのものが使っているときは、環境変数 `THESIS_PORT` で番号を変えられます。
+
+### conda を使う場合
+
+`.bat` は `backend\.venv` を探すので、conda では動きません。「Anaconda Prompt」で、このフォルダに移動してから、次を実行します。
+
+```powershell
+conda activate thesis
+cd backend
+python serve.py
+```
+
+研究室で共有するときは、最後を `python serve.py --shared` にします。
 
 ## 3. 最初の設定（管理者）
 

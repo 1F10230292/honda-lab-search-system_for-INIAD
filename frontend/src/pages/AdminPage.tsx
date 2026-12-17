@@ -14,7 +14,7 @@ export function AdminPage() {
   if (!me.logged_in) {
     return (
       <div className="admin-gate">
-        <h1 className="page__title">論文検索　管理</h1>
+        <h1 className="page__title">本多ラボ・卒論検索　管理</h1>
         {me.setup_needed && !me.can_setup ? (
           <p className="message__error">
             管理者 ID とパスワードが、まだ決まっていません。サーバーを動かしている PC で、この画面を開いて決めてください。
@@ -28,7 +28,7 @@ export function AdminPage() {
   return (
     <div className="admin">
       <header className="page__header">
-        <h1 className="page__title">論文検索　管理</h1>
+        <h1 className="page__title">本多ラボ・卒論検索　管理</h1>
         <div className="page__tools">
           <Button variant="text" onClick={session.askKey}>
             {session.apiKey === '' ? '管理用キーを入れる' : '管理用キーを変更'}
