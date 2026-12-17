@@ -21,7 +21,7 @@ type ChatPaneProps = {
   onPick: (answerId: string) => void;
 };
 
-const GREETING = 'どのようなことを検索したいですか？';
+const GREETING = '本多ラボの卒業生の論文を検索できます。\nどのようなことを検索したいですか？';
 
 /** 画面の右側。AI とのやり取りと、いちばん下の入力欄。 */
 export function ChatPane({items, busy, examples, onSend, onRate, shownId, onPick}: ChatPaneProps) {
